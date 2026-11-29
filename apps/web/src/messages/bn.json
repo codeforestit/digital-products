@@ -1,0 +1,109 @@
+{
+  "nav": {
+    "brand": "DigitalGoods BD",
+    "home": "হোম",
+    "catalog": "সব প্রোডাক্ট",
+    "bundles": "বান্ডেল ডিল",
+    "orderLookup": "অর্ডার ট্র্যাক",
+    "cart": "কার্ট",
+    "searchPlaceholder": "টেমপ্লেট, টুলস বা ইবুক খুঁজুন..."
+  },
+  "hero": {
+    "badge": "বাংলাদেশে তাৎক্ষণিক ডিজিটাল ডেলিভারি",
+    "title": "প্রিমিয়াম ডিজিটাল প্রোডাক্ট, টেমপ্লেট ও বান্ডেল — টাকায় পেমেন্ট করুন",
+    "subtitle": "bKash, Nagad, Rocket বা UddoktaPay-এর মাধ্যমে পেমেন্ট করেই সাথে সাথে ডাউনলোড লিংক পান।",
+    "ctaPrimary": "প্রোডাক্ট দেখুন",
+    "ctaSecondary": "অর্ডার খুঁজুন"
+  },
+  "trust": {
+    "instant": "তাৎক্ষণিক ডেলিভারি",
+    "instantDesc": "পেমেন্ট ভেরিফাই হলেই ডাউনলোড লিংক আনলক",
+    "mfs": "bKash / Nagad / Rocket",
+    "mfsDesc": "অটোমেটেড ও ম্যানুয়াল MFS সাপোর্ট",
+    "secure": "নিরাপদ ডাউনলোড",
+    "secureDesc": "প্রাইভেট ক্লাউড থেকে এক্সপায়ারিং লিংক",
+    "support": "WhatsApp সাপোর্ট",
+    "supportDesc": "সরাসরি অ্যাডমিনের সাথে যোগাযোগ"
+  },
+  "catalog": {
+    "shopByCategory": "ক্যাটাগরি অনুযায়ী কিনুন",
+    "featured": "জনপ্রিয় প্রোডাক্ট ও বান্ডেল",
+    "viewAll": "সব দেখুন",
+    "bundleBadge": "বান্ডেল অফার",
+    "discountBadge": "ছাড়",
+    "addToCart": "কার্টে যোগ করুন",
+    "buyNow": "এখনই কিনুন",
+    "noProducts": "কোনো প্রোডাক্ট পাওয়া যায়নি।",
+    "allCategories": "সব ক্যাটাগরি",
+    "filterTitle": "ফিল্টার করুন",
+    "applyFilter": "ফিল্টার প্রয়োগ করুন"
+  },
+  "product": {
+    "fileSpecs": "ফাইল বিবরণ",
+    "version": "ভার্সন",
+    "fileSize": "ফাইল সাইজ",
+    "includedInBundle": "এই বান্ডেলে যা যা থাকছে",
+    "liveDemo": "লাইভ ডেমো / প্রিভিউ দেখুন",
+    "faqTitle": "সচরাচর জিজ্ঞাসিত প্রশ্ন"
+  },
+  "cart": {
+    "title": "আপনার শপিং কার্ট",
+    "empty": "আপনার কার্টটি খালি।",
+    "browse": "প্রোডাক্ট দেখুন",
+    "remove": "সরান",
+    "subtotal": "সাবটোটাল",
+    "proceedCheckout": "চেকআউট করুন",
+    "removedNotice": "অকার্যকর কিছু প্রোডাক্ট কার্ট থেকে সরানো হয়েছে।"
+  },
+  "checkout": {
+    "title": "চেকআউট",
+    "contactInfo": "কাস্টমারের তথ্য",
+    "name": "আপনার পূর্ণ নাম",
+    "email": "ইমেইল ঠিকানা",
+    "phone": "মোবাইল / WhatsApp নম্বর (BD)",
+    "marketingOptIn": "নতুন প্রোডাক্ট আপডেট ও অফারের ইমেইল পেতে চাই",
+    "couponTitle": "প্রোমো কুপন আছে?",
+    "couponPlaceholder": "কুপন কোড লিখুন",
+    "applyCoupon": "প্রয়োগ করুন",
+    "couponNote": "কুপন শুধুমাত্র রেগুলার প্রাইসের সিঙ্গেল প্রোডাক্টে প্রযোজ্য।",
+    "paymentMethod": "পেমেন্ট মেথড নির্বাচন করুন",
+    "automatedTab": "ইনস্ট্যান্ট পে (UddoktaPay)",
+    "manualTab": "ম্যানুয়াল MFS (bKash / Nagad / Rocket)",
+    "senderNumber": "যে নম্বর থেকে টাকা পাঠিয়েছেন",
+    "trxId": "ট্রানজ্যাকশন আইডি (TrxID)",
+    "copyNumber": "নম্বর কপি করুন",
+    "copied": "কপি হয়েছে!",
+    "placeOrder": "অর্ডার সম্পন্ন করুন",
+    "freeOrder": "ফ্রি অর্ডার সম্পন্ন করুন (৳০)",
+    "total": "সর্বমোট মূল্য",
+    "discount": "কুপন ডিসকাউন্ট"
+  },
+  "order": {
+    "confirmedTitle": "অর্ডার নিশ্চিত হয়েছে!",
+    "pendingTitle": "পেমেন্ট ভেরিফিকেশন চলছে",
+    "failedTitle": "অর্ডার বাতিল / ব্যর্থ হয়েছে",
+    "orderNumber": "অর্ডার নম্বর",
+    "status": "পেমেন্ট স্ট্যাটাস",
+    "downloadsReady": "আপনার নিরাপদ ডাউনলোড লিংক",
+    "downloadBtn": "ডাউনলোড করুন",
+    "expiresAt": "মেয়াদ",
+    "retryPayment": "আবার পেমেন্ট করুন",
+    "lookupTitle": "অর্ডার ট্র্যাক করুন",
+    "lookupSubtitle": "আপনার অর্ডার নম্বর এবং ইমেইল বা ফোন নম্বর দিন।",
+    "lookupBtn": "অর্ডার খুঁজুন"
+  },
+  "footer": {
+    "tagline": "বাংলাদেশের বিশ্বস্ত ডিজিটাল প্রোডাক্ট মার্কেটপ্লেস — তাৎক্ষণিক MFS পেমেন্ট এবং নিরাপদ ফাইল ডেলিভারি।",
+    "quickLinks": "প্রয়োজনীয় লিংক",
+    "legal": "নীতিমালা",
+    "terms": "শর্তাবলী",
+    "privacy": "গোপনীয়তা নীতি",
+    "refund": "রিফান্ড নীতি",
+    "contact": "যোগাযোগ"
+  },
+  "whatsapp": {
+    "tooltip": "WhatsApp-এ চ্যাট করুন",
+    "defaultMsg": "হ্যালো! আপনার ডিজিটাল প্রোডাক্ট সম্পর্কে জানতে চাই।",
+    "productMsg": "হ্যালো, আমি {title} ({url}) সম্পর্কে জানতে চাই।"
+  }
+}

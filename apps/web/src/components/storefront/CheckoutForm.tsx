@@ -1,0 +1,461 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import {
+  BD_PHONE_REGEX,
+  TRX_ID_REGEX,
+  type ActivePaymentMethodsDTO,
+  type CouponValidationResultDTO,
+  type PaymentMethod,
+  type PaymentMode,
+} from "@digital-product/shared";
+import { Check, Copy, Loader2, ShieldCheck, Tag } from "lucide-react";
+import { trackEvent } from "@/lib/pixel";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export interface CheckoutLineItem {
+  productId: string;
+  title: string;
+  titleBn?: string;
+  price: number;
+  discountPrice?: number | null;
+}
+
+interface CheckoutFormProps {
+  items: CheckoutLineItem[];
+  initialCouponCode?: string | null;
+  landingPageId?: string;
+  onOrderSuccess?: () => void;
+}
+
+export function CheckoutForm({
+  items,
+  initialCouponCode,
+  landingPageId,
+  onOrderSuccess,
+}: CheckoutFormProps) {
+  const t = useTranslations("checkout");
+  const locale = useLocale() as "en" | "bn";
+  const router = useRouter();
+
+  const [customerName, setCustomerName] = useState("");
+  const [customerEmail, setCustomerEmail] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
+
+  const [couponInput, setCouponInput] = useState(initialCouponCode || "");
+  const [couponResult, setCouponResult] = useState<CouponValidationResultDTO | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [couponLoading, setCouponLoading] = useState(false);
+
+  const [methods, setMethods] = useState<ActivePaymentMethodsDTO | null>(null);
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>("manual");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("bkash");
+  const [senderNumber, setSenderNumber] = useState("");
+  const [transactionId, setTransactionId] = useState("");
+  const [copiedNumber, setCopiedNumber] = useState(false);
+
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const subtotal = items.reduce((sum, item) => {
+    const eff =
+      item.discountPrice != null && item.discountPrice < item.price
+        ? item.discountPrice
+        : item.price;
+    return sum + eff;
+  }, 0);
+
+  const discountAmount = couponResult?.isValid ? couponResult.discountAmount : 0;
+  const finalTotal = Math.max(0, subtotal - discountAmount);
+
+  useEffect(() => {
+    void fetch("/api/v1/payment-methods")
+      .then((r) => r.json())
+      .then((json: { success: boolean; data?: ActivePaymentMethodsDTO }) => {
+        if (json.success && json.data) {
+          setMethods(json.data);
+          if (json.data.automated.providers.length > 0) {
+            setPaymentMode("automated");
+            setPaymentMethod(json.data.automated.providers[0]!);
+          } else if (json.data.manual.length > 0) {
+            setPaymentMode("manual");
+            setPaymentMethod(json.data.manual[0]!.provider);
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleApplyCoupon = async (codeToValidate = couponInput) => {
+    const code = codeToValidate.trim().toUpperCase();
+    if (!code || items.length === 0) return;
+
+    setCouponLoading(true);
+    setCouponError(null);
+    try {
+      const res = await fetch("/api/v1/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code,
+          items: items.map((i) => ({ productId: i.productId })),
+          customerEmail: customerEmail || undefined,
+          customerPhone: customerPhone || undefined,
+        }),
+      });
+      const json = (await res.json()) as {
+        success: boolean;
+        data?: CouponValidationResultDTO;
+        error?: { message: string };
+      };
+      if (json.success && json.data) {
+        setCouponResult(json.data);
+      } else {
+        setCouponResult(null);
+        setCouponError(json.error?.message || "Invalid coupon");
+      }
+    } catch {
+      setCouponError("Unable to validate coupon");
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (initialCouponCode && items.length > 0) {
+      void handleApplyCoupon(initialCouponCode);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialCouponCode]);
+
+  const activeManualChannel = methods?.manual.find((m) => m.provider === paymentMethod);
+
+  const handleCopy = (num: string) => {
+    void navigator.clipboard.writeText(num);
+    setCopiedNumber(true);
+    setTimeout(() => setCopiedNumber(false), 2000);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+
+    if (!BD_PHONE_REGEX.test(customerPhone.trim())) {
+      setErrorMsg("Please enter a valid Bangladeshi phone number (e.g. 01712345678)");
+      return;
+    }
+
+    const effectiveMode: PaymentMode = finalTotal === 0 ? "free" : paymentMode;
+    if (effectiveMode === "manual") {
+      if (!BD_PHONE_REGEX.test(senderNumber.trim())) {
+        setErrorMsg("Please enter a valid sender MFS phone number");
+        return;
+      }
+      if (!TRX_ID_REGEX.test(transactionId.trim().toUpperCase())) {
+        setErrorMsg("Please enter a valid Transaction ID (6-30 uppercase alphanumeric chars)");
+        return;
+      }
+    }
+
+    setSubmitting(true);
+    void trackEvent({
+      eventName: "InitiateCheckout",
+      landingPageId,
+      value: finalTotal,
+    });
+
+    try {
+      const res = await fetch("/api/v1/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: items.map((i) => ({ productId: i.productId })),
+          customerName,
+          customerEmail,
+          customerPhone,
+          locale,
+          couponCode: couponResult?.isValid ? couponResult.code : null,
+          paymentMode: effectiveMode,
+          paymentMethod: effectiveMode === "free" ? "free" : paymentMethod,
+          ...(effectiveMode === "manual"
+            ? {
+                senderNumber,
+                transactionId: transactionId.trim().toUpperCase(),
+              }
+            : {}),
+          marketingOptIn,
+        }),
+      });
+
+      const json = (await res.json()) as {
+        success: boolean;
+        data?: {
+          orderNumber: string;
+          orderAccessToken: string;
+          gatewayUrl?: string;
+        };
+        error?: { message: string };
+      };
+
+      if (!json.success || !json.data) {
+        setErrorMsg(json.error?.message || "Order submission failed");
+        return;
+      }
+
+      onOrderSuccess?.();
+
+      if (json.data.gatewayUrl) {
+        window.location.href = json.data.gatewayUrl;
+        return;
+      }
+
+      router.push(
+        `/${locale}/order-confirmation/${json.data.orderNumber}?accessToken=${encodeURIComponent(
+          json.data.orderAccessToken
+        )}`
+      );
+    } catch {
+      setErrorMsg("Network error while placing order. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">{t("contactInfo")}</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="customerName">{t("name")}</Label>
+            <Input
+              id="customerName"
+              required
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder="Tanvir Ahmed"
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="customerEmail">{t("email")}</Label>
+              <Input
+                id="customerEmail"
+                type="email"
+                required
+                value={customerEmail}
+                onChange={(e) => setCustomerEmail(e.target.value)}
+                placeholder="you@example.com"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="customerPhone">{t("phone")}</Label>
+              <Input
+                id="customerPhone"
+                required
+                value={customerPhone}
+                onChange={(e) => setCustomerPhone(e.target.value)}
+                placeholder="017XXXXXXXX"
+              />
+            </div>
+          </div>
+          <label className="flex items-center gap-2 text-sm text-slate-600">
+            <input
+              type="checkbox"
+              checked={marketingOptIn}
+              onChange={(e) => setMarketingOptIn(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-300"
+            />
+            {t("marketingOptIn")}
+          </label>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Tag className="h-4 w-4 text-emerald-600" />
+            {t("couponTitle")}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <div className="flex gap-2">
+            <Input
+              value={couponInput}
+              onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+              placeholder={t("couponPlaceholder")}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              disabled={couponLoading}
+              onClick={() => void handleApplyCoupon()}
+            >
+              {couponLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : t("applyCoupon")}
+            </Button>
+          </div>
+          <p className="text-xs text-slate-500">{t("couponNote")}</p>
+          {couponError && <p className="text-xs font-medium text-red-600">{couponError}</p>}
+          {couponResult?.isValid && (
+            <p className="text-xs font-medium text-emerald-700">
+              {couponResult.code} applied! -৳{couponResult.discountAmount}
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      {finalTotal > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">{t("paymentMethod")}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-2 sm:grid-cols-2">
+              {methods?.automated.providers.map((prov) => (
+                <button
+                  key={prov}
+                  type="button"
+                  onClick={() => {
+                    setPaymentMode("automated");
+                    setPaymentMethod(prov);
+                  }}
+                  className={`rounded-lg border p-3 text-left text-sm font-medium transition ${
+                    paymentMode === "automated" && paymentMethod === prov
+                      ? "border-emerald-600 bg-emerald-50 text-emerald-900"
+                      : "hover:bg-slate-50"
+                  }`}
+                >
+                  {t("automatedTab")} ({prov.toUpperCase()})
+                </button>
+              ))}
+
+              {methods?.manual.map((ch) => (
+                <button
+                  key={ch.provider}
+                  type="button"
+                  onClick={() => {
+                    setPaymentMode("manual");
+                    setPaymentMethod(ch.provider);
+                  }}
+                  className={`rounded-lg border p-3 text-left text-sm font-medium capitalize transition ${
+                    paymentMode === "manual" && paymentMethod === ch.provider
+                      ? "border-emerald-600 bg-emerald-50 text-emerald-900"
+                      : "hover:bg-slate-50"
+                  }`}
+                >
+                  Manual {ch.provider}
+                </button>
+              ))}
+            </div>
+
+            {paymentMode === "manual" && (
+              <div className="space-y-4 rounded-lg border border-emerald-200 bg-emerald-50/50 p-4">
+                {activeManualChannel && (
+                  <div className="space-y-2 text-sm">
+                    <div className="flex items-center justify-between gap-2 rounded-md bg-white p-2.5 border">
+                      <div>
+                        <span className="text-xs uppercase text-slate-500">
+                          {activeManualChannel.provider} ({activeManualChannel.accountType})
+                        </span>
+                        <p className="font-mono text-base font-bold text-slate-900">
+                          {activeManualChannel.accountNumber || "01700000000"}
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleCopy(activeManualChannel.accountNumber || "01700000000")}
+                      >
+                        {copiedNumber ? (
+                          <Check className="h-4 w-4 text-emerald-600" />
+                        ) : (
+                          <Copy className="h-4 w-4" />
+                        )}
+                        <span className="ml-1">{copiedNumber ? t("copied") : t("copyNumber")}</span>
+                      </Button>
+                    </div>
+                    <p className="text-xs text-slate-600">
+                      {locale === "bn" && activeManualChannel.instructionsBn
+                        ? activeManualChannel.instructionsBn
+                        : activeManualChannel.instructions ||
+                          `Send ৳${finalTotal} to the number above and enter your Sender Number & TrxID below.`}
+                    </p>
+                  </div>
+                )}
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="senderNumber">{t("senderNumber")}</Label>
+                    <Input
+                      id="senderNumber"
+                      required
+                      value={senderNumber}
+                      onChange={(e) => setSenderNumber(e.target.value)}
+                      placeholder="017XXXXXXXX"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="transactionId">{t("trxId")}</Label>
+                    <Input
+                      id="transactionId"
+                      required
+                      value={transactionId}
+                      onChange={(e) => setTransactionId(e.target.value.toUpperCase())}
+                      placeholder="BL94K82MXP"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      <div className="rounded-lg border bg-slate-50 p-4 space-y-2 text-sm">
+        <div className="flex justify-between">
+          <span className="text-slate-600">Subtotal</span>
+          <span className="font-medium">৳{subtotal}</span>
+        </div>
+        {discountAmount > 0 && (
+          <div className="flex justify-between text-emerald-700">
+            <span>{t("discount")}</span>
+            <span>-৳{discountAmount}</span>
+          </div>
+        )}
+        <div className="flex justify-between border-t pt-2 text-base font-bold text-slate-900">
+          <span>{t("total")}</span>
+          <span>৳{finalTotal}</span>
+        </div>
+      </div>
+
+      {errorMsg && (
+        <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700">
+          {errorMsg}
+        </div>
+      )}
+
+      <Button
+        type="submit"
+        size="lg"
+        disabled={submitting || items.length === 0}
+        className="w-full gap-2 bg-emerald-600 hover:bg-emerald-700 text-base"
+      >
+        {submitting ? (
+          <Loader2 className="h-5 w-5 animate-spin" />
+        ) : (
+          <ShieldCheck className="h-5 w-5" />
+        )}
+        {finalTotal === 0 ? t("freeOrder") : `${t("placeOrder")} — ৳${finalTotal}`}
+      </Button>
+    </form>
+  );
+}

@@ -1,0 +1,109 @@
+{
+  "nav": {
+    "brand": "DigitalGoods BD",
+    "home": "Home",
+    "catalog": "All Products",
+    "bundles": "Bundles",
+    "orderLookup": "Track Order",
+    "cart": "Cart",
+    "searchPlaceholder": "Search templates, tools, ebooks..."
+  },
+  "hero": {
+    "badge": "Instant Digital Delivery in Bangladesh",
+    "title": "Premium Digital Products, Templates & Bundles — Pay in BDT",
+    "subtitle": "Download verified digital assets instantly via bKash, Nagad, Rocket or UddoktaPay. Zero waiting, 24/7 automated delivery.",
+    "ctaPrimary": "Explore Products",
+    "ctaSecondary": "Order Lookup"
+  },
+  "trust": {
+    "instant": "Instant Delivery",
+    "instantDesc": "Verified download links unlocked immediately",
+    "mfs": "bKash / Nagad / Rocket",
+    "mfsDesc": "Automated & manual MFS verification",
+    "secure": "Protected Downloads",
+    "secureDesc": "Expiring tokenized links on private cloud",
+    "support": "WhatsApp Support",
+    "supportDesc": "Direct admin assistance anytime"
+  },
+  "catalog": {
+    "shopByCategory": "Shop by Category",
+    "featured": "Featured Products & Bundles",
+    "viewAll": "View All",
+    "bundleBadge": "Bundle Deal",
+    "discountBadge": "Save",
+    "addToCart": "Add to Cart",
+    "buyNow": "Buy Now",
+    "noProducts": "No products found matching your criteria.",
+    "allCategories": "All Categories",
+    "filterTitle": "Filter Products",
+    "applyFilter": "Apply Filters"
+  },
+  "product": {
+    "fileSpecs": "File Specifications",
+    "version": "Version",
+    "fileSize": "File Size",
+    "includedInBundle": "Included in This Bundle",
+    "liveDemo": "View Live Demo / Preview",
+    "faqTitle": "Frequently Asked Questions"
+  },
+  "cart": {
+    "title": "Your Shopping Cart",
+    "empty": "Your cart is currently empty.",
+    "browse": "Browse Products",
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "proceedCheckout": "Proceed to Checkout",
+    "removedNotice": "Some unavailable items were removed from your cart."
+  },
+  "checkout": {
+    "title": "Checkout",
+    "contactInfo": "Customer Information",
+    "name": "Full Name",
+    "email": "Email Address",
+    "phone": "Phone / WhatsApp Number (BD)",
+    "marketingOptIn": "Send me product updates and exclusive offers",
+    "couponTitle": "Have a Promo Coupon?",
+    "couponPlaceholder": "Enter coupon code",
+    "applyCoupon": "Apply",
+    "couponNote": "Coupons apply to regular-priced single products only.",
+    "paymentMethod": "Select Payment Method",
+    "automatedTab": "Instant Pay (UddoktaPay)",
+    "manualTab": "Manual MFS (bKash / Nagad / Rocket)",
+    "senderNumber": "Sender MFS Number",
+    "trxId": "Transaction ID (TrxID)",
+    "copyNumber": "Copy Number",
+    "copied": "Copied!",
+    "placeOrder": "Complete Order",
+    "freeOrder": "Complete Free Order (৳0)",
+    "total": "Total Payable",
+    "discount": "Coupon Discount"
+  },
+  "order": {
+    "confirmedTitle": "Order Confirmed!",
+    "pendingTitle": "Payment Verification Pending",
+    "failedTitle": "Order Cancelled / Failed",
+    "orderNumber": "Order Reference",
+    "status": "Payment Status",
+    "downloadsReady": "Your Secure Download Links",
+    "downloadBtn": "Download Now",
+    "expiresAt": "Expires",
+    "retryPayment": "Retry Payment",
+    "lookupTitle": "Track Your Order",
+    "lookupSubtitle": "Enter your Order Number and Email or Phone number to view status and download links.",
+    "lookupBtn": "Find Order"
+  },
+  "footer": {
+    "tagline": "Trusted digital product marketplace in Bangladesh with instant MFS checkout and protected file delivery.",
+    "quickLinks": "Quick Links",
+    "legal": "Legal & Policies",
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy",
+    "refund": "Refund Policy",
+    "contact": "Contact Us"
+  },
+  "whatsapp": {
+    "tooltip": "Chat on WhatsApp",
+    "defaultMsg": "Hi! I have a question about your digital products.",
+    "productMsg": "Hi, I have a question about {title} ({url})"
+  }
+}
