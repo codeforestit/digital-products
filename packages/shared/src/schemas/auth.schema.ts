@@ -81,6 +81,10 @@ export type CreateStaffInput = z.infer<typeof createStaffSchema>;
 export const updateStaffSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(100).optional(),
   email: z.string().trim().email("Invalid email address").optional(),
+  avatarUrl: z.string().trim().url("Invalid avatar URL").nullable().optional().or(z.literal("")),
+  phone: z.string().trim().max(25).nullable().optional(),
+  designation: z.string().trim().max(80).nullable().optional(),
+  bio: z.string().trim().max(500).nullable().optional(),
   isActive: z.boolean().optional(),
   resetPassword: z.string().min(8, "Password must be at least 8 characters").optional(),
 });

@@ -78,10 +78,18 @@ export default function AdminProductsPage() {
       const presignJson = (await presignRes.json()) as {
         success: boolean;
         data?: { uploadUrl: string; fileKey: string; publicUrl?: string };
-        error?: { message: string };
+        error?: { message: string; details?: Array<{ field: string; message: string }> };
       };
       if (!presignJson.success || !presignJson.data) {
-        toast({ title: presignJson.error?.message || "Presign failed", variant: "destructive" });
+        const detailText = presignJson.error?.details
+          ?.map((d) => `${d.field}: ${d.message}`)
+          .join(", ");
+        toast({
+          title: detailText
+            ? `${presignJson.error?.message}: ${detailText}`
+            : presignJson.error?.message || "Presign failed",
+          variant: "destructive",
+        });
         return;
       }
       await uploadFileWithProgress(presignJson.data.uploadUrl, file, setUploadPct);
@@ -91,7 +99,7 @@ export default function AdminProductsPage() {
         setFileKey(presignJson.data.fileKey);
         setFileSize(file.size);
       }
-      toast({ title: `Uploaded ${file.name} to R2` });
+      toast({ title: `Uploaded ${file.name}` });
     } catch (err) {
       toast({
         title: err instanceof Error ? err.message : "Upload failed",
@@ -135,7 +143,7 @@ export default function AdminProductsPage() {
     setCategory(p.category);
     setDemoUrl(p.demoUrl ?? "");
     setThumbnailUrl(p.thumbnailUrl);
-    setFileKey("");
+    setFileKey((p as ProductDTO & { fileKey?: string }).fileKey ?? "");
     setFileSize(p.fileSize ?? undefined);
     setMetaTitle(p.metaTitle ?? "");
     setMetaDescription(p.metaDescription ?? "");
@@ -169,15 +177,23 @@ export default function AdminProductsPage() {
         ...(metaDescription ? { metaDescription } : {}),
       }),
     });
-    const json = (await res.json()) as { success: boolean; error?: { message: string } };
+    const json = (await res.json()) as {
+      success: boolean;
+      error?: { message: string; details?: Array<{ field: string; message: string }> };
+    };
     if (json.success) {
       toast({ title: isEdit ? "Product updated" : "Product created" });
       setOpen(false);
       setEditingId(null);
       void loadProducts();
     } else {
+      const detailText = json.error?.details
+        ?.map((d) => `${d.field}: ${d.message}`)
+        .join(", ");
       toast({
-        title: json.error?.message || (isEdit ? "Update failed" : "Create failed"),
+        title: detailText
+          ? `${json.error?.message}: ${detailText}`
+          : json.error?.message || (isEdit ? "Update failed" : "Create failed"),
         variant: "destructive",
       });
     }
@@ -196,15 +212,43 @@ export default function AdminProductsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">Products &amp; Bundles</h1>
-        <Button onClick={openCreate} className="gap-2 bg-emerald-600 hover:bg-emerald-700">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Products &amp; Bundles</h1>
+          <p className="text-sm text-slate-500">Manage digital assets, pricing, thumbnails, and bundle deals</p>
+        </div>
+        <Button onClick={openCreate} variant="default" className="gap-2">
           <Plus className="h-4 w-4" />
           Add Product / Bundle
         </Button>
       </div>
 
-      <Table>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-2xl bg-[#EFF4FE] p-4">
+          <p className="text-xs font-medium text-slate-600">Total Products</p>
+          <p className="mt-1.5 text-2xl font-extrabold text-slate-900">{products.length}</p>
+        </div>
+        <div className="rounded-2xl bg-[#ECFDF5] p-4">
+          <p className="text-xs font-medium text-slate-600">Single Assets</p>
+          <p className="mt-1.5 text-2xl font-extrabold text-emerald-700">
+            {products.filter((p) => p.productType === "single").length}
+          </p>
+        </div>
+        <div className="rounded-2xl bg-[#FDF3EA] p-4">
+          <p className="text-xs font-medium text-slate-600">Bundle Deals</p>
+          <p className="mt-1.5 text-2xl font-extrabold text-amber-800">
+            {products.filter((p) => p.productType === "bundle").length}
+          </p>
+        </div>
+        <div className="rounded-2xl bg-[#FDF2F4] p-4">
+          <p className="text-xs font-medium text-slate-600">Discounted Offers</p>
+          <p className="mt-1.5 text-2xl font-extrabold text-rose-700">
+            {products.filter((p) => p.discountPrice !== null).length}
+          </p>
+        </div>
+      </div>
+
+      <Table className="min-w-[640px]">
         <TableHeader>
           <TableRow>
             <TableHead>Title</TableHead>
@@ -237,24 +281,22 @@ export default function AdminProductsPage() {
                 )}
               </TableCell>
               <TableCell>{p.category}</TableCell>
-              <TableCell className="flex items-center gap-1">
+              <TableCell className="flex items-center gap-1.5">
                 <Button
                   size="sm"
-                  variant="ghost"
+                  variant="sky"
                   onClick={() => openEdit(p)}
                   title="Edit product"
-                  className="text-slate-700"
                 >
-                  <Pencil className="h-4 w-4" />
+                  <Pencil className="h-3.5 w-3.5" />
                 </Button>
                 <Button
                   size="sm"
-                  variant="ghost"
+                  variant="softDanger"
                   onClick={() => void handleDelete(p._id)}
                   title="Delete product"
-                  className="text-red-600"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               </TableCell>
             </TableRow>
@@ -327,7 +369,7 @@ export default function AdminProductsPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <Label>Thumbnail URL (or Upload to Public R2)</Label>
+              <Label>Thumbnail URL (or Upload Image)</Label>
               <Input required value={thumbnailUrl} onChange={(e) => setThumbnailUrl(e.target.value)} />
               <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-emerald-700">
                 <Upload className="h-3.5 w-3.5" />
@@ -338,6 +380,7 @@ export default function AdminProductsPage() {
                   className="hidden"
                   onChange={(e) => {
                     const f = e.target.files?.[0];
+                    e.target.value = "";
                     if (f) void handleR2Upload(f, "public");
                   }}
                 />
@@ -346,8 +389,13 @@ export default function AdminProductsPage() {
 
             {productType === "single" && (
               <div>
-                <Label>Private Digital File Key (R2 Private Bucket)</Label>
-                <Input required value={fileKey} onChange={(e) => setFileKey(e.target.value)} />
+                <Label>Private Digital File Key (Server / Private Storage)</Label>
+                <Input
+                  required={!editingId}
+                  value={fileKey}
+                  onChange={(e) => setFileKey(e.target.value)}
+                  placeholder="Upload file below or keep existing"
+                />
                 <label className="mt-1.5 inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-emerald-700">
                   <Upload className="h-3.5 w-3.5" />
                   Upload Digital Asset (max 2GB)
@@ -356,6 +404,7 @@ export default function AdminProductsPage() {
                     className="hidden"
                     onChange={(e) => {
                       const f = e.target.files?.[0];
+                      e.target.value = "";
                       if (f) void handleR2Upload(f, "private");
                     }}
                   />
@@ -369,7 +418,7 @@ export default function AdminProductsPage() {
               <div className="h-2 w-full overflow-hidden rounded bg-slate-200">
                 <div className="h-full bg-emerald-600 transition-all" style={{ width: `${uploadPct}%` }} />
               </div>
-              <p className="text-xs text-slate-600">Uploading to R2: {uploadPct}%</p>
+              <p className="text-xs text-slate-600">Uploading: {uploadPct}%</p>
             </div>
           )}
 
@@ -412,7 +461,7 @@ export default function AdminProductsPage() {
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700">
+            <Button type="submit" variant="default">
               Save Product
             </Button>
           </DialogFooter>

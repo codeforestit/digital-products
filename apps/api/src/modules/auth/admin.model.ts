@@ -6,6 +6,10 @@ export interface IAdmin extends Document {
   passwordHash: string;
   name: string;
   role: AdminRole;
+  avatarUrl: string | null;
+  phone: string | null;
+  designation: string | null;
+  bio: string | null;
   tokenVersion: number;
   isActive: boolean;
   lastLogin: Date | null;
@@ -19,6 +23,10 @@ const adminSchema = new Schema<IAdmin>(
     passwordHash: { type: String, required: true },
     name: { type: String, required: true, trim: true },
     role: { type: String, enum: ["super_admin", "staff_verifier"], required: true },
+    avatarUrl: { type: String, default: null },
+    phone: { type: String, default: null, trim: true },
+    designation: { type: String, default: null, trim: true },
+    bio: { type: String, default: null, trim: true },
     tokenVersion: { type: Number, default: 0, min: 0 },
     isActive: { type: Boolean, default: true },
     lastLogin: { type: Date, default: null },

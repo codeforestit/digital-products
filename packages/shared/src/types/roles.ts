@@ -13,6 +13,10 @@ export interface AdminUserDTO {
   email: string;
   name: string;
   role: AdminRole;
+  avatarUrl?: string | null;
+  phone?: string | null;
+  designation?: string | null;
+  bio?: string | null;
   isActive: boolean;
   tokenVersion: number;
   lastLogin?: string | null;

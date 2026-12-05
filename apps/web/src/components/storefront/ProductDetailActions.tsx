@@ -29,7 +29,7 @@ export function ProductDetailActions({ product }: { product: ProductDTO }) {
     <div className="flex flex-wrap gap-3 pt-2">
       <Button
         size="lg"
-        variant="outline"
+        variant="sky"
         onClick={() => addItem(payload)}
         className="flex-1 gap-2"
       >
@@ -38,11 +38,12 @@ export function ProductDetailActions({ product }: { product: ProductDTO }) {
       </Button>
       <Button
         size="lg"
+        variant="default"
         onClick={() => {
           addItem(payload);
           router.push(`/${locale}/checkout`);
         }}
-        className="flex-1 gap-2 bg-emerald-600 hover:bg-emerald-700"
+        className="flex-1 gap-2"
       >
         <Zap className="h-4 w-4" />
         {t("buyNow")}

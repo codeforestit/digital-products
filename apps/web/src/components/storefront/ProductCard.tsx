@@ -44,7 +44,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
   };
 
   return (
-    <Card className="group flex flex-col overflow-hidden border-slate-200 transition-shadow hover:shadow-md">
+    <Card className="group flex flex-col overflow-hidden rounded-2xl border-slate-100 bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
       <Link href={`/${locale}/products/${product.slug}`} className="relative aspect-[16/10] overflow-hidden bg-slate-100">
         <img
           src={product.thumbnailUrl}
@@ -54,10 +54,10 @@ export function ProductCard({ product }: { product: ProductDTO }) {
         />
         <div className="absolute left-2.5 top-2.5 flex gap-1.5">
           {product.productType === "bundle" && (
-            <Badge className="bg-indigo-600 text-white">{t("bundleBadge")}</Badge>
+            <Badge variant="default" className="shadow-xs">{t("bundleBadge")}</Badge>
           )}
           {hasDiscount && (
-            <Badge variant="success">
+            <Badge variant="success" className="shadow-xs">
               {t("discountBadge")} {Math.round(((product.price - effectivePrice) / product.price) * 100)}%
             </Badge>
           )}
@@ -65,16 +65,16 @@ export function ProductCard({ product }: { product: ProductDTO }) {
       </Link>
 
       <CardContent className="flex flex-1 flex-col p-4">
-        <span className="text-xs font-medium uppercase tracking-wider text-emerald-700">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">
           {product.category}
         </span>
         <Link href={`/${locale}/products/${product.slug}`}>
-          <h3 className="mt-1 line-clamp-2 font-semibold text-slate-900 group-hover:text-emerald-700">
+          <h3 className="mt-1 line-clamp-2 font-semibold text-slate-900 transition group-hover:text-indigo-600">
             {title}
           </h3>
         </Link>
-        <div className="mt-auto pt-3 flex items-baseline gap-2">
-          <span className="text-lg font-bold text-slate-900">৳{effectivePrice}</span>
+        <div className="mt-auto flex items-baseline gap-2 pt-3">
+          <span className="text-lg font-extrabold text-slate-900">৳{effectivePrice}</span>
           {hasDiscount && (
             <span className="text-sm text-slate-400 line-through">৳{product.price}</span>
           )}
@@ -83,7 +83,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
 
       <CardFooter className="grid grid-cols-2 gap-2 p-4 pt-0">
         <Button
-          variant="outline"
+          variant="sky"
           size="sm"
           onClick={() => addItem(cartPayload)}
           className="w-full gap-1"
@@ -92,9 +92,10 @@ export function ProductCard({ product }: { product: ProductDTO }) {
           {t("addToCart")}
         </Button>
         <Button
+          variant="default"
           size="sm"
           onClick={handleBuyNow}
-          className="w-full gap-1 bg-emerald-600 hover:bg-emerald-700"
+          className="w-full gap-1"
         >
           <Zap className="h-3.5 w-3.5" />
           {t("buyNow")}

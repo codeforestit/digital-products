@@ -33,7 +33,7 @@ export default function CartPage() {
           <CardContent className="p-8 text-center">
             <p className="text-slate-600">{t("empty")}</p>
             <Link href={`/${locale}/products`} className="mt-4 inline-block">
-              <Button className="bg-emerald-600 hover:bg-emerald-700">{t("browse")}</Button>
+              <Button variant="default">{t("browse")}</Button>
             </Link>
           </CardContent>
         </Card>
@@ -83,7 +83,7 @@ export default function CartPage() {
               {t("subtotal")}: ৳{subtotal}
             </span>
             <Link href={`/${locale}/checkout`}>
-              <Button size="lg" className="bg-emerald-600 hover:bg-emerald-700">
+              <Button size="lg" variant="default">
                 {t("proceedCheckout")}
               </Button>
             </Link>

@@ -20,7 +20,7 @@ const wrapLayout = (title: string, body: string) => `
     <h2 style="margin-top:0;color:#1e293b;">${title}</h2>
     ${body}
     <hr style="margin:24px 0;border:none;border-top:1px solid #e2e8f0;" />
-    <p style="font-size:12px;color:#64748b;">Digital Product Store Bangladesh</p>
+    <p style="font-size:12px;color:#64748b;">DigiPerch Bangladesh</p>
   </div>
 </body>
 </html>`.trim();

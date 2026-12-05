@@ -10,6 +10,16 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import type { PresignUploadInput } from "@digital-product/shared";
 import { env } from "../config/env";
 import { ServiceUnavailableError, ValidationError } from "../utils/errors";
+import {
+  createLocalPresignedDownloadUrl,
+  createLocalPresignedUploadUrl,
+} from "./localStorage.adapter";
+
+export function isLocalStorageActive(): boolean {
+  if (env.STORAGE_DRIVER === "local") return true;
+  if (env.STORAGE_DRIVER === "r2") return false;
+  return !env.R2_ACCOUNT_ID || env.R2_ACCOUNT_ID === "your_cloudflare_account_id";
+}
 
 export const MAX_PRIVATE_FILE_SIZE = 2 * 1024 * 1024 * 1024; // 2 GB
 export const MAX_PUBLIC_MEDIA_SIZE = 10 * 1024 * 1024; // 10 MB
@@ -69,6 +79,11 @@ export async function createPresignedUploadUrl(
   const safeName = sanitizeFileName(input.fileName);
   const prefix = input.bucketType === "private" ? "products" : "media";
   const fileKey = `${prefix}/${uniqueId}-${safeName}`;
+
+  if (isLocalStorageActive()) {
+    return createLocalPresignedUploadUrl(input, fileKey);
+  }
+
   const bucket =
     input.bucketType === "private" ? env.R2_PRIVATE_BUCKET : env.R2_PUBLIC_BUCKET;
 
@@ -94,6 +109,10 @@ export async function createPresignedDownloadUrl(
   fileKey: string,
   downloadFileName?: string
 ): Promise<string> {
+  if (isLocalStorageActive()) {
+    return createLocalPresignedDownloadUrl(fileKey, downloadFileName);
+  }
+
   const client = getR2Client();
 
   try {

@@ -15,7 +15,7 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const typedLocale = (locale === "bn" ? "bn" : "en") as Locale;
   return {
-    title: `${slug} — DigitalGoods BD`,
+    title: `${slug} — DigiPerch`,
     description: `Browse verified ${slug} digital products in Bangladesh with instant bKash/Nagad delivery.`,
     alternates: buildAlternates(typedLocale, `/category/${slug}`),
   };

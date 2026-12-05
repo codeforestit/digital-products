@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ToastProvider } from "@/components/ui/toast";
 
 export const metadata: Metadata = {
-  title: "Admin Panel — DigitalGoods BD",
+  title: "Admin Panel — DigiPerch",
   robots: { index: false, follow: false },
 };
 

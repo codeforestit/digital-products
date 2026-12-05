@@ -57,3 +57,16 @@
     @apply bg-background text-foreground;
   }
 }
+
+@keyframes badge-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-badge-float {
+  animation: badge-float 3s ease-in-out infinite;
+}

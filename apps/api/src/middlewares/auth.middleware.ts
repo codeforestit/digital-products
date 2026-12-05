@@ -10,6 +10,8 @@ export interface AuthenticatedAdmin {
   email: string;
   name: string;
   role: AdminRole;
+  avatarUrl?: string | null;
+  designation?: string | null;
   tokenVersion: number;
 }
 
@@ -42,7 +44,7 @@ export function requireAdmin(
       }
 
       const admin = await AdminModel.findById(payload.sub)
-        .select("email name role isActive tokenVersion")
+        .select("email name role isActive tokenVersion avatarUrl designation")
         .lean();
 
       if (!admin || !admin.isActive) {
@@ -62,6 +64,8 @@ export function requireAdmin(
         email: admin.email,
         name: admin.name,
         role: admin.role,
+        avatarUrl: admin.avatarUrl ?? null,
+        designation: admin.designation ?? null,
         tokenVersion: admin.tokenVersion,
       };
 

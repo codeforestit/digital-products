@@ -10,6 +10,8 @@ interface AdminMeResponse {
     name: string;
     email: string;
     role: AdminRole;
+    avatarUrl?: string | null;
+    designation?: string | null;
   };
 }
 

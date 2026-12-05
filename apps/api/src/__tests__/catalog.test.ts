@@ -51,15 +51,22 @@ describe("Step 5: Cloudflare R2 Storage & Catalog CRUD", () => {
       })
     ).rejects.toThrow(ValidationError);
 
-    const publicRes = await createPresignedUploadUrl({
-      bucketType: "public",
-      fileName: "thumb.webp",
-      contentType: "image/webp",
-      fileSize: 50_000,
-    });
-    expect(publicRes.uploadUrl).toContain("r2.cloudflarestorage.com");
-    expect(publicRes.fileKey).toMatch(/^media\/.+-thumb\.webp$/);
-    expect(publicRes.publicUrl).toContain(publicRes.fileKey);
+    const { env } = await import("../config/env");
+    const prevDriver = env.STORAGE_DRIVER;
+    env.STORAGE_DRIVER = "r2";
+    try {
+      const publicRes = await createPresignedUploadUrl({
+        bucketType: "public",
+        fileName: "thumb.webp",
+        contentType: "image/webp",
+        fileSize: 50_000,
+      });
+      expect(publicRes.uploadUrl).toContain("r2.cloudflarestorage.com");
+      expect(publicRes.fileKey).toMatch(/^media\/.+-thumb\.webp$/);
+      expect(publicRes.publicUrl).toContain(publicRes.fileKey);
+    } finally {
+      env.STORAGE_DRIVER = prevDriver;
+    }
   });
 
   it("should reject nested bundles when creating a bundle product", async () => {

@@ -12,9 +12,9 @@ const LEGAL_PAGES: Record<
     titleEn: "Terms & Conditions",
     titleBn: "শর্তাবলী",
     bodyEn:
-      "All digital products sold on DigitalGoods BD are licensed for personal or commercial use as specified on each product page. Redistribution, reselling, or sharing of private download links is strictly prohibited.",
+      "All digital products sold on DigiPerch are licensed for personal or commercial use as specified on each product page. Redistribution, reselling, or sharing of private download links is strictly prohibited.",
     bodyBn:
-      "DigitalGoods BD-তে বিক্রি হওয়া সব ডিজিটাল প্রোডাক্ট নির্ধারিত লাইসেন্স অনুযায়ী ব্যবহারযোগ্য। প্রাইভেট ডাউনলোড লিংক শেয়ার বা পুনর্বিক্রয় সম্পূর্ণ নিষিদ্ধ।",
+      "DigiPerch-তে বিক্রি হওয়া সব ডিজিটাল প্রোডাক্ট নির্ধারিত লাইসেন্স অনুযায়ী ব্যবহারযোগ্য। প্রাইভেট ডাউনলোড লিংক শেয়ার বা পুনর্বিক্রয় সম্পূর্ণ নিষিদ্ধ।",
   },
   privacy: {
     titleEn: "Privacy Policy",
@@ -52,7 +52,7 @@ export async function generateMetadata({
   if (!page) return { title: "Not Found" };
   const typedLocale = (locale === "bn" ? "bn" : "en") as Locale;
   return {
-    title: `${typedLocale === "bn" ? page.titleBn : page.titleEn} — DigitalGoods BD`,
+    title: `${typedLocale === "bn" ? page.titleBn : page.titleEn} — DigiPerch`,
     alternates: buildAlternates(typedLocale, `/legal/${slug}`),
   };
 }

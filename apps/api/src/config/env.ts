@@ -11,12 +11,13 @@ const envSchema = z.object({
   ENCRYPTION_KEY_32B: z
     .string()
     .regex(/^[0-9a-fA-F]{64}$/, "ENCRYPTION_KEY_32B must be a 64-character hex string (32 bytes)"),
-  R2_ACCOUNT_ID: z.string().min(1, "R2_ACCOUNT_ID is required"),
-  R2_ACCESS_KEY_ID: z.string().min(1, "R2_ACCESS_KEY_ID is required"),
-  R2_SECRET_ACCESS_KEY: z.string().min(1, "R2_SECRET_ACCESS_KEY is required"),
-  R2_PRIVATE_BUCKET: z.string().min(1, "R2_PRIVATE_BUCKET is required"),
-  R2_PUBLIC_BUCKET: z.string().min(1, "R2_PUBLIC_BUCKET is required"),
-  R2_PUBLIC_CDN_URL: z.string().url("R2_PUBLIC_CDN_URL must be a valid URL"),
+  STORAGE_DRIVER: z.enum(["auto", "r2", "local"]).default("auto"),
+  R2_ACCOUNT_ID: z.string().default("your_cloudflare_account_id"),
+  R2_ACCESS_KEY_ID: z.string().default("local"),
+  R2_SECRET_ACCESS_KEY: z.string().default("local"),
+  R2_PRIVATE_BUCKET: z.string().default("digital-products-private"),
+  R2_PUBLIC_BUCKET: z.string().default("digital-products-public"),
+  R2_PUBLIC_CDN_URL: z.string().default("http://localhost:5000"),
   NEXT_PUBLIC_APP_URL: z.string().url("NEXT_PUBLIC_APP_URL must be a valid URL"),
 });
 
@@ -30,6 +31,7 @@ const TEST_DEFAULTS: Record<string, string> = {
   ADMIN_JWT_SECRET: "test_admin_jwt_secret_key_at_least_32_chars_long",
   CUSTOMER_JWT_SECRET: "test_customer_jwt_secret_key_at_least_32_chars",
   ENCRYPTION_KEY_32B: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  STORAGE_DRIVER: "r2",
   R2_ACCOUNT_ID: "test-account-id",
   R2_ACCESS_KEY_ID: "test-access-key",
   R2_SECRET_ACCESS_KEY: "test-secret-key",

@@ -67,17 +67,22 @@ export default function AdminTrackingPage() {
       <h1 className="text-2xl font-bold text-slate-900">First-Party Tracking &amp; Meta CAPI</h1>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {funnel.map((f) => (
-          <Card key={f.eventName}>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-xs uppercase text-slate-500">{f.eventName}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-2xl font-extrabold text-slate-900">{f.totalEvents}</p>
-              <p className="text-xs text-slate-500">{f.uniqueUsers} unique sessions</p>
-            </CardContent>
-          </Card>
-        ))}
+        {funnel.map((f, idx) => {
+          const pastelClasses = [
+            "bg-[#FDF3EA]",
+            "bg-[#EEF7EE]",
+            "bg-[#EFF4FE]",
+            "bg-[#ECFDF5]",
+            "bg-[#FDF2F4]",
+          ];
+          return (
+            <div key={f.eventName} className={`rounded-2xl p-5 ${pastelClasses[idx % 5]}`}>
+              <p className="text-xs font-semibold uppercase text-slate-600">{f.eventName}</p>
+              <p className="mt-2 text-2xl font-extrabold text-slate-900">{f.totalEvents}</p>
+              <p className="mt-1 text-xs text-slate-500">{f.uniqueUsers} unique sessions</p>
+            </div>
+          );
+        })}
       </div>
 
       <Card>
@@ -89,7 +94,7 @@ export default function AdminTrackingPage() {
             <select
               value={dlqQueue}
               onChange={(e) => setDlqQueue(e.target.value as "capi" | "email")}
-              className="rounded-md border px-3 py-2 text-sm"
+              className="w-full rounded-md border px-3 py-2 text-sm sm:w-auto"
             >
               <option value="capi">capi-dispatch</option>
               <option value="email">email-dispatch</option>
@@ -98,7 +103,7 @@ export default function AdminTrackingPage() {
               value={dlqJobId}
               onChange={(e) => setDlqJobId(e.target.value)}
               placeholder="BullMQ Job ID"
-              className="w-64"
+              className="w-full sm:w-64"
             />
             <Button type="submit" variant="outline" className="gap-1.5">
               <RefreshCw className="h-4 w-4" />
@@ -108,7 +113,7 @@ export default function AdminTrackingPage() {
         </CardContent>
       </Card>
 
-      <Table>
+      <Table className="min-w-[560px]">
         <TableHeader>
           <TableRow>
             <TableHead>Event</TableHead>

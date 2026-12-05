@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
-import { ShoppingCart, Search, Globe, PackageSearch, User } from "lucide-react";
+import { ShoppingBag, ShoppingCart, Search, Globe, PackageSearch, User } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,13 +27,13 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-md">
       <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4">
-        <Link href={`/${locale}`} className="flex items-center gap-2 font-bold text-slate-900">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-sm font-extrabold text-white">
-            DG
+        <Link href={`/${locale}`} className="flex items-center gap-2.5 font-bold text-slate-900">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-white shadow-sm">
+            <ShoppingBag className="h-4 w-4" />
           </span>
-          <span className="hidden text-lg sm:inline">{t("brand")}</span>
+          <span className="hidden text-lg font-extrabold tracking-tight sm:inline">{t("brand")}</span>
         </Link>
 
         <form onSubmit={handleSearch} className="hidden max-w-md flex-1 items-center gap-2 md:flex">
@@ -84,11 +84,11 @@ export function Navbar() {
           </Link>
 
           <Link href={`/${locale}/cart`}>
-            <Button variant="default" size="sm" className="relative gap-1.5 bg-slate-900 hover:bg-slate-800">
+            <Button variant="default" size="sm" className="relative gap-1.5">
               <ShoppingCart className="h-4 w-4" />
               <span className="hidden sm:inline">{t("cart")}</span>
               {items.length > 0 && (
-                <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-500 px-1 text-xs font-bold text-white">
+                <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-xs font-bold text-indigo-700 shadow-xs">
                   {items.length}
                 </span>
               )}

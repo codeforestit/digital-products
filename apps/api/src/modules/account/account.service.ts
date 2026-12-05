@@ -47,7 +47,7 @@ export async function generateOrderReceiptPdf(
     doc.on("error", (err: Error) => reject(err));
 
     // Header
-    doc.fontSize(20).font("Helvetica-Bold").text("Digital Product Store", { align: "left" });
+    doc.fontSize(20).font("Helvetica-Bold").text("DigiPerch", { align: "left" });
     doc.fontSize(10).font("Helvetica").fillColor("#666666").text("Official Order Receipt");
     doc.moveDown(1.5);
 

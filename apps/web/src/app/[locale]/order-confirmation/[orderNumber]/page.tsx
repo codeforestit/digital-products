@@ -152,7 +152,7 @@ export default function OrderConfirmationPage() {
             <Button
               onClick={handleRetryPayment}
               disabled={retrying}
-              className="w-full gap-2 bg-emerald-600 hover:bg-emerald-700"
+              className="w-full gap-2"
             >
               <RefreshCw className="h-4 w-4" />
               {t("retryPayment")}

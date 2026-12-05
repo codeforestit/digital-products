@@ -7,6 +7,7 @@ import {
   Download,
   FileText,
   KeyRound,
+  Loader2,
   LogOut,
   Mail,
   RefreshCw,
@@ -425,64 +426,80 @@ export default function AccountPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto max-w-5xl px-4 py-16 text-center text-slate-500">
-        {isBn ? "লোড হচ্ছে..." : "Loading your account..."}
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 px-4 py-16 text-slate-500">
+        <Loader2 className="h-7 w-7 animate-spin text-indigo-600" />
+        <p className="text-sm font-medium">{isBn ? "লোড হচ্ছে..." : "Loading your account..."}</p>
       </div>
     );
   }
 
   if (!profile) {
     return (
-      <div className="container mx-auto max-w-md px-4 py-12">
-        <Card>
-          <CardHeader>
-            <CardTitle>{isBn ? "কাস্টমার অ্যাকাউন্ট" : "Customer Account"}</CardTitle>
-            <CardDescription>
-              {isBn
-                ? "আপনার ডাউনলোড ও অর্ডার ইতিহাস দেখতে সাইন-ইন করুন।"
-                : "Sign in to access your digital downloads, receipts, and order history."}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex flex-wrap gap-2 border-b pb-3">
-              <Button
-                type="button"
-                size="sm"
-                variant={authMode === "login" ? "default" : "outline"}
-                onClick={() => setAuthMode("login")}
-              >
-                {isBn ? "লগইন" : "Sign In"}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant={authMode === "register" ? "default" : "outline"}
-                onClick={() => setAuthMode("register")}
-              >
-                {isBn ? "নিবন্ধন" : "Register"}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant={authMode === "magic" ? "default" : "outline"}
-                onClick={() => setAuthMode("magic")}
-              >
-                <Mail className="mr-1.5 h-3.5 w-3.5" />
-                {isBn ? "ম্যাজিক লিংক" : "Magic Link"}
-              </Button>
-            </div>
-
-            {statusMsg && (
-              <div
-                className={`rounded-md p-3 text-sm ${
-                  statusMsg.type === "success"
-                    ? "bg-emerald-50 text-emerald-800"
-                    : "bg-red-50 text-red-700"
-                }`}
-              >
-                {statusMsg.text}
+      <div className="min-h-[75vh] bg-gradient-to-b from-indigo-50/40 via-white to-white px-4 py-12 sm:py-16">
+        <div className="container mx-auto max-w-md">
+          <Card className="rounded-3xl border-slate-200/80 shadow-lg shadow-slate-200/50">
+            <CardHeader className="pb-4 text-center">
+              <span className="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25">
+                <UserIcon className="h-6 w-6" />
+              </span>
+              <CardTitle className="text-2xl font-extrabold tracking-tight text-slate-900">
+                {isBn ? "কাস্টমার অ্যাকাউন্ট" : "Customer Account"}
+              </CardTitle>
+              <CardDescription className="mt-1">
+                {isBn
+                  ? "আপনার ডাউনলোড ও অর্ডার ইতিহাস দেখতে সাইন-ইন করুন।"
+                  : "Sign in to access your digital downloads, receipts, and order history."}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-3 gap-1 rounded-2xl bg-slate-100 p-1">
+                <button
+                  type="button"
+                  onClick={() => setAuthMode("login")}
+                  className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
+                    authMode === "login"
+                      ? "bg-white text-slate-900 shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {isBn ? "লগইন" : "Sign In"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuthMode("register")}
+                  className={`rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
+                    authMode === "register"
+                      ? "bg-white text-slate-900 shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {isBn ? "নিবন্ধন" : "Register"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuthMode("magic")}
+                  className={`inline-flex items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-semibold transition ${
+                    authMode === "magic"
+                      ? "bg-white text-slate-900 shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  {isBn ? "ম্যাজিক" : "Magic"}
+                </button>
               </div>
-            )}
+
+              {statusMsg && (
+                <div
+                  className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold ${
+                    statusMsg.type === "success"
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                      : "border-rose-200 bg-rose-50 text-rose-700"
+                  }`}
+                >
+                  {statusMsg.text}
+                </div>
+              )}
 
             {authMode === "login" && (
               <form onSubmit={handleLogin} className="space-y-3">
@@ -612,8 +629,9 @@ export default function AccountPage() {
                 </Button>
               </form>
             )}
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     );
   }
@@ -621,70 +639,100 @@ export default function AccountPage() {
   const paidOrders = orders.filter((o) => o.paymentStatus === "paid");
 
   return (
-    <div className="container mx-auto max-w-6xl px-4 py-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            {isBn ? `স্বাগতম, ${profile.name}` : `Welcome, ${profile.name}`}
-          </h1>
-          <p className="text-sm text-slate-500">{profile.email}</p>
+    <div className="min-h-[75vh] bg-gradient-to-b from-slate-50/70 via-white to-white">
+      <div className="container mx-auto max-w-6xl space-y-6 px-4 py-8 sm:py-10">
+        {/* Profile Header Card */}
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs sm:p-6">
+          <div className="flex items-center gap-3.5">
+            <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-sm font-extrabold text-white shadow-sm shadow-indigo-500/20">
+              {profile.name.slice(0, 2).toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <h1 className="truncate text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+                {isBn ? `স্বাগতম, ${profile.name}` : `Welcome, ${profile.name}`}
+              </h1>
+              <p className="truncate text-sm text-slate-500">{profile.email}</p>
+            </div>
+          </div>
+          <Button variant="outline" size="sm" onClick={handleLogout} className="gap-1.5">
+            <LogOut className="h-4 w-4" />
+            {isBn ? "লগআউট" : "Sign Out"}
+          </Button>
         </div>
-        <Button variant="outline" size="sm" onClick={handleLogout} className="gap-1.5">
-          <LogOut className="h-4 w-4" />
-          {isBn ? "লগআউট" : "Sign Out"}
-        </Button>
-      </div>
 
-      {statusMsg && (
-        <div
-          className={`mb-6 rounded-md p-3 text-sm ${
-            statusMsg.type === "success"
-              ? "bg-emerald-50 text-emerald-800"
-              : "bg-red-50 text-red-700"
-          }`}
-        >
-          {statusMsg.text}
+        {/* Pastel Summary Cards */}
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl bg-[#ECFDF5] p-4">
+            <p className="text-xs font-medium text-slate-600">
+              {isBn ? "ডাউনলোড লাইব্রেরি" : "Digital Downloads"}
+            </p>
+            <p className="mt-1.5 text-2xl font-extrabold text-emerald-700">{downloads.length}</p>
+          </div>
+          <div className="rounded-2xl bg-[#EFF4FE] p-4">
+            <p className="text-xs font-medium text-slate-600">
+              {isBn ? "মোট অর্ডার" : "Total Orders"}
+            </p>
+            <p className="mt-1.5 text-2xl font-extrabold text-slate-900">{orders.length}</p>
+          </div>
+          <div className="rounded-2xl bg-[#FDF3EA] p-4">
+            <p className="text-xs font-medium text-slate-600">
+              {isBn ? "পেইড অর্ডার" : "Verified Paid Orders"}
+            </p>
+            <p className="mt-1.5 text-2xl font-extrabold text-amber-800">{paidOrders.length}</p>
+          </div>
         </div>
-      )}
 
-      <div className="mb-6 flex flex-wrap gap-2">
-        <Button
-          variant={activeTab === "downloads" ? "default" : "outline"}
-          size="sm"
-          onClick={() => setActiveTab("downloads")}
-          className="gap-1.5"
-        >
-          <Download className="h-4 w-4" />
-          {isBn ? "ডাউনলোড লাইব্রেরি" : "My Downloads"} ({downloads.length})
-        </Button>
-        <Button
-          variant={activeTab === "orders" ? "default" : "outline"}
-          size="sm"
-          onClick={() => setActiveTab("orders")}
-          className="gap-1.5"
-        >
-          <ShoppingBag className="h-4 w-4" />
-          {isBn ? "অর্ডার ইতিহাস" : "Order History"} ({orders.length})
-        </Button>
-        <Button
-          variant={activeTab === "reviews" ? "default" : "outline"}
-          size="sm"
-          onClick={() => setActiveTab("reviews")}
-          className="gap-1.5"
-        >
-          <Star className="h-4 w-4" />
-          {isBn ? "রিভিউ লিখুন" : "Write Review"}
-        </Button>
-        <Button
-          variant={activeTab === "profile" ? "default" : "outline"}
-          size="sm"
-          onClick={() => setActiveTab("profile")}
-          className="gap-1.5"
-        >
-          <UserIcon className="h-4 w-4" />
-          {isBn ? "প্রোফাইল" : "Profile Settings"}
-        </Button>
-      </div>
+        {statusMsg && (
+          <div
+            className={`rounded-2xl border px-4 py-3 text-sm font-medium ${
+              statusMsg.type === "success"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                : "border-rose-200 bg-rose-50 text-rose-700"
+            }`}
+          >
+            {statusMsg.text}
+          </div>
+        )}
+
+        {/* Pill Tab Bar */}
+        <div className="inline-flex w-full flex-wrap gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-xs sm:w-auto">
+          <Button
+            variant={activeTab === "downloads" ? "default" : "ghost"}
+            size="sm"
+            onClick={() => setActiveTab("downloads")}
+            className="gap-1.5 rounded-xl"
+          >
+            <Download className="h-4 w-4" />
+            {isBn ? "ডাউনলোড লাইব্রেরি" : "My Downloads"} ({downloads.length})
+          </Button>
+          <Button
+            variant={activeTab === "orders" ? "default" : "ghost"}
+            size="sm"
+            onClick={() => setActiveTab("orders")}
+            className="gap-1.5 rounded-xl"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            {isBn ? "অর্ডার ইতিহাস" : "Order History"} ({orders.length})
+          </Button>
+          <Button
+            variant={activeTab === "reviews" ? "default" : "ghost"}
+            size="sm"
+            onClick={() => setActiveTab("reviews")}
+            className="gap-1.5 rounded-xl"
+          >
+            <Star className="h-4 w-4" />
+            {isBn ? "রিভিউ লিখুন" : "Write Review"}
+          </Button>
+          <Button
+            variant={activeTab === "profile" ? "default" : "ghost"}
+            size="sm"
+            onClick={() => setActiveTab("profile")}
+            className="gap-1.5 rounded-xl"
+          >
+            <UserIcon className="h-4 w-4" />
+            {isBn ? "প্রোফাইল" : "Profile Settings"}
+          </Button>
+        </div>
 
       {activeTab === "downloads" && (
         <div className="grid gap-4 md:grid-cols-2">
@@ -731,7 +779,7 @@ export default function AccountPage() {
                         size="sm"
                         disabled={disabled}
                         onClick={() => handleDownloadNow(dl.id)}
-                        className="gap-1.5 bg-emerald-600 hover:bg-emerald-700"
+                        className="gap-1.5" variant="default"
                       >
                         <Download className="h-3.5 w-3.5" />
                         {isBn ? "ডাউনলোড করুন" : "Download File"}
@@ -847,7 +895,7 @@ export default function AccountPage() {
                   </label>
                   <select
                     required
-                    className="w-full rounded-md border px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm text-slate-800 focus:border-slate-400 focus:bg-white focus:outline-none"
                     value={reviewOrderId && reviewProductId ? `${reviewOrderId}:${reviewProductId}` : ""}
                     onChange={(e) => {
                       const [oid, pid] = e.target.value.split(":");
@@ -871,7 +919,7 @@ export default function AccountPage() {
                     {isBn ? "রেটিং (১-৫)" : "Rating (1-5)"}
                   </label>
                   <select
-                    className="w-full rounded-md border px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm text-slate-800 focus:border-slate-400 focus:bg-white focus:outline-none"
                     value={reviewRating}
                     onChange={(e) => setReviewRating(Number(e.target.value))}
                   >
@@ -891,7 +939,7 @@ export default function AccountPage() {
                     required
                     minLength={3}
                     rows={4}
-                    className="w-full rounded-md border px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm text-slate-800 focus:border-slate-400 focus:bg-white focus:outline-none"
                     value={reviewComment}
                     onChange={(e) => setReviewComment(e.target.value)}
                     placeholder={isBn ? "আপনার অভিজ্ঞতা লিখুন..." : "Write your honest review..."}
@@ -931,7 +979,7 @@ export default function AccountPage() {
                   {isBn ? "পছন্দের ভাষা" : "Preferred Language"}
                 </label>
                 <select
-                  className="w-full rounded-md border px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm text-slate-800 focus:border-slate-400 focus:bg-white focus:outline-none"
                   value={editLocale}
                   onChange={(e) => setEditLocale(e.target.value as "en" | "bn")}
                 >
@@ -956,6 +1004,7 @@ export default function AccountPage() {
           </CardContent>
         </Card>
       )}
+      </div>
     </div>
   );
 }

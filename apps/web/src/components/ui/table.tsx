@@ -3,14 +3,14 @@ import { cn } from "@/lib/utils";
 
 export function Table({ className, ...props }: React.HTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="relative w-full overflow-auto rounded-lg border bg-white">
+    <div className="relative w-full overflow-auto rounded-2xl border border-slate-100 bg-white shadow-xs">
       <table className={cn("w-full caption-bottom text-sm", className)} {...props} />
     </div>
   );
 }
 
 export function TableHeader({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead className={cn("bg-slate-50 [&_tr]:border-b", className)} {...props} />;
+  return <thead className={cn("bg-slate-50/70 [&_tr]:border-b [&_tr]:border-slate-100", className)} {...props} />;
 }
 
 export function TableBody({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
@@ -20,7 +20,7 @@ export function TableBody({ className, ...props }: React.HTMLAttributes<HTMLTabl
 export function TableRow({ className, ...props }: React.HTMLAttributes<HTMLTableRowElement>) {
   return (
     <tr
-      className={cn("border-b transition-colors hover:bg-slate-50/70", className)}
+      className={cn("border-b border-slate-100 transition-colors hover:bg-slate-50/60", className)}
       {...props}
     />
   );
@@ -30,7 +30,7 @@ export function TableHead({ className, ...props }: React.ThHTMLAttributes<HTMLTa
   return (
     <th
       className={cn(
-        "h-11 px-4 text-left align-middle font-semibold text-slate-600",
+        "h-11 px-4 text-left align-middle text-xs font-semibold text-slate-400",
         className
       )}
       {...props}

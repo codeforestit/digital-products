@@ -103,64 +103,44 @@ export default function AdminAnalyticsPage() {
       {data && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-slate-500">Paid Revenue</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-slate-900">
-                  ৳{data.summary.totalRevenueBdt.toLocaleString()}
-                </div>
-                <p className="text-xs text-slate-500">{data.summary.totalPaidOrders} paid orders</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-slate-500">Blended ROAS</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-emerald-600">
-                  {data.summary.blendedRoas !== null ? `${data.summary.blendedRoas}x` : "—"}
-                </div>
-                <p className="text-xs text-slate-500">
-                  Against ৳{data.summary.adSpendBdt.toLocaleString()} spend
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-slate-500">
-                  Bundle Sales Revenue
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-slate-900">
-                  ৳{data.byProductType.bundle.revenueBdt.toLocaleString()}
-                </div>
-                <p className="text-xs text-slate-500">
-                  {data.byProductType.bundle.units} bundles sold
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-slate-500">
-                  Single Product Revenue
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-slate-900">
-                  ৳{data.byProductType.single.revenueBdt.toLocaleString()}
-                </div>
-                <p className="text-xs text-slate-500">
-                  {data.byProductType.single.units} single items sold
-                </p>
-              </CardContent>
-            </Card>
+            <div className="rounded-2xl bg-[#FDF3EA] p-5">
+              <p className="text-xs font-medium text-slate-600">Paid Revenue</p>
+              <p className="mt-2 text-2xl font-extrabold text-slate-900">
+                ৳{data.summary.totalRevenueBdt.toLocaleString()}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">{data.summary.totalPaidOrders} paid orders</p>
+            </div>
+            <div className="rounded-2xl bg-[#ECFDF5] p-5">
+              <p className="text-xs font-medium text-slate-600">Blended ROAS</p>
+              <p className="mt-2 text-2xl font-extrabold text-emerald-700">
+                {data.summary.blendedRoas !== null ? `${data.summary.blendedRoas}x` : "—"}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                Against ৳{data.summary.adSpendBdt.toLocaleString()} spend
+              </p>
+            </div>
+            <div className="rounded-2xl bg-[#EFF4FE] p-5">
+              <p className="text-xs font-medium text-slate-600">Bundle Sales Revenue</p>
+              <p className="mt-2 text-2xl font-extrabold text-slate-900">
+                ৳{data.byProductType.bundle.revenueBdt.toLocaleString()}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                {data.byProductType.bundle.units} bundles sold
+              </p>
+            </div>
+            <div className="rounded-2xl bg-[#EEF7EE] p-5">
+              <p className="text-xs font-medium text-slate-600">Single Product Revenue</p>
+              <p className="mt-2 text-2xl font-extrabold text-slate-900">
+                ৳{data.byProductType.single.revenueBdt.toLocaleString()}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                {data.byProductType.single.units} single items sold
+              </p>
+            </div>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <Card>
+            <Card className="min-w-0">
               <CardHeader>
                 <CardTitle className="text-base">Campaign / UTM Attribution</CardTitle>
               </CardHeader>
@@ -169,7 +149,7 @@ export default function AdminAnalyticsPage() {
                   <p className="text-sm text-slate-500">No paid orders in this window.</p>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
+                    <table className="w-full min-w-[420px] text-left text-sm">
                       <thead className="border-b text-xs text-slate-500">
                         <tr>
                           <th className="py-2">Source</th>
@@ -196,7 +176,7 @@ export default function AdminAnalyticsPage() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="min-w-0">
               <CardHeader>
                 <CardTitle className="text-base">Coupon Attribution</CardTitle>
               </CardHeader>
@@ -205,7 +185,7 @@ export default function AdminAnalyticsPage() {
                   <p className="text-sm text-slate-500">No coupons redeemed in this window.</p>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
+                    <table className="w-full min-w-[420px] text-left text-sm">
                       <thead className="border-b text-xs text-slate-500">
                         <tr>
                           <th className="py-2">Code</th>

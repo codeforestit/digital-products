@@ -12,6 +12,7 @@ import { customerAuthRouter } from "./modules/auth/customerAuth.routes";
 import { accountRouter } from "./modules/account/account.routes";
 import { staffRouter } from "./modules/settings/staff.routes";
 import { auditRouter } from "./modules/settings/audit.routes";
+import { adminCustomersRouter } from "./modules/settings/adminCustomers.routes";
 import { publicCatalogRouter } from "./modules/catalog/catalog.routes";
 import { adminProductsRouter, adminUploadsRouter } from "./modules/catalog/adminCatalog.routes";
 import {
@@ -30,6 +31,7 @@ import {
   adminEmailTemplatesRouter,
 } from "./modules/emails/adminEmail.routes";
 import { emailWebhooksRouter } from "./modules/emails/emailWebhook.routes";
+import { handlePublicMediaServe } from "./adapters/localStorage.adapter";
 import { abandonedCheckoutsRouter } from "./modules/emails/lifecycle.routes";
 import { publicTrackRouter } from "./modules/tracking/tracking.routes";
 import {
@@ -98,6 +100,7 @@ export function createApp() {
   v1Router.use("/orders", ordersRouter);
   v1Router.use("/abandoned-checkouts", abandonedCheckoutsRouter);
   v1Router.use("/downloads", publicDownloadsRouter);
+  v1Router.get("/uploads/public/:filename", handlePublicMediaServe);
   v1Router.use("/coupons", publicCouponsRouter);
   v1Router.use("/track", publicTrackRouter);
   v1Router.use("/admin/orders", adminOrdersRouter);
@@ -105,6 +108,7 @@ export function createApp() {
   v1Router.use("/admin/email-templates", adminEmailTemplatesRouter);
   v1Router.use("/admin/email-logs", adminEmailLogsRouter);
   v1Router.use("/admin/dashboard", adminDashboardRouter);
+  v1Router.use("/admin/customers", adminCustomersRouter);
   v1Router.use("/admin/analytics", adminAnalyticsRouter);
   v1Router.use("/admin/tracking", adminTrackingRouter);
   v1Router.use("/admin/queues", adminQueuesRouter);

@@ -61,6 +61,10 @@ export async function updateStaffAccount(params: {
   staffId: string;
   name?: string;
   email?: string;
+  avatarUrl?: string | null;
+  phone?: string | null;
+  designation?: string | null;
+  bio?: string | null;
   isActive?: boolean;
   resetPassword?: string;
   actorId: string;
@@ -72,6 +76,23 @@ export async function updateStaffAccount(params: {
 
   if (typeof params.name === "string" && params.name.trim()) {
     updateFields.name = params.name.trim();
+  }
+
+  if (params.avatarUrl !== undefined) {
+    updateFields.avatarUrl = params.avatarUrl ? params.avatarUrl.trim() : null;
+  }
+
+  if (params.phone !== undefined) {
+    updateFields.phone = params.phone && params.phone.trim() ? params.phone.trim() : null;
+  }
+
+  if (params.designation !== undefined) {
+    updateFields.designation =
+      params.designation && params.designation.trim() ? params.designation.trim() : null;
+  }
+
+  if (params.bio !== undefined) {
+    updateFields.bio = params.bio && params.bio.trim() ? params.bio.trim() : null;
   }
 
   if (typeof params.email === "string" && params.email.trim()) {

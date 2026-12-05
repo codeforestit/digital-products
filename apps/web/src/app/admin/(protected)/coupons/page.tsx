@@ -71,15 +71,37 @@ export default function AdminCouponsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-900">Coupons &amp; Promotions</h1>
-        <Button onClick={() => setOpen(true)} className="gap-2 bg-emerald-600 hover:bg-emerald-700">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Coupons &amp; Promotions</h1>
+          <p className="text-sm text-slate-500">Create non-stacking promo codes for regular-priced items</p>
+        </div>
+        <Button onClick={() => setOpen(true)} variant="default" className="gap-2">
           <Plus className="h-4 w-4" />
           New Coupon
         </Button>
       </div>
 
-      <Table>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div className="rounded-2xl bg-[#EFF4FE] p-4">
+          <p className="text-xs font-medium text-slate-600">Total Coupons</p>
+          <p className="mt-1.5 text-2xl font-extrabold text-slate-900">{coupons.length}</p>
+        </div>
+        <div className="rounded-2xl bg-[#ECFDF5] p-4">
+          <p className="text-xs font-medium text-slate-600">Active Coupons</p>
+          <p className="mt-1.5 text-2xl font-extrabold text-emerald-700">
+            {coupons.filter((c) => c.isActive).length}
+          </p>
+        </div>
+        <div className="rounded-2xl bg-[#FDF3EA] p-4">
+          <p className="text-xs font-medium text-slate-600">Total Redemptions</p>
+          <p className="mt-1.5 text-2xl font-extrabold text-amber-800">
+            {coupons.reduce((s, c) => s + (c.usedCount ?? 0), 0)}
+          </p>
+        </div>
+      </div>
+
+      <Table className="min-w-[540px]">
         <TableHeader>
           <TableRow>
             <TableHead>Code</TableHead>
@@ -158,7 +180,7 @@ export default function AdminCouponsPage() {
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700">
+            <Button type="submit" variant="default">
               Create Coupon
             </Button>
           </DialogFooter>

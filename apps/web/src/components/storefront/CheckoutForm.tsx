@@ -11,7 +11,7 @@ import {
   type PaymentMethod,
   type PaymentMode,
 } from "@digital-product/shared";
-import { Check, Copy, Loader2, ShieldCheck, Tag } from "lucide-react";
+import { Check, CheckCircle2, Copy, CreditCard, Loader2, ShieldCheck, Tag } from "lucide-react";
 import { trackEvent } from "@/lib/pixel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,6 +31,37 @@ interface CheckoutFormProps {
   initialCouponCode?: string | null;
   landingPageId?: string;
   onOrderSuccess?: () => void;
+}
+
+function PaymentProviderBadge({ provider }: { provider: string }) {
+  const key = provider.toLowerCase();
+  if (key === "bkash") {
+    return (
+      <span className="inline-flex h-10 w-12 shrink-0 items-center justify-center rounded-xl border border-pink-100 bg-white p-1 shadow-xs">
+        <img
+          src="/images/bkash-logo.svg"
+          alt="bKash"
+          className="h-full w-full object-contain"
+        />
+      </span>
+    );
+  }
+  if (key === "nagad") {
+    return (
+      <span className="inline-flex h-10 w-12 shrink-0 items-center justify-center rounded-xl border border-orange-100 bg-white p-1 shadow-xs">
+        <img
+          src="/images/nagad-logo.svg"
+          alt="Nagad"
+          className="h-full w-full object-contain"
+        />
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex h-10 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
+      <CreditCard className="h-5 w-5" />
+    </span>
+  );
 }
 
 export function CheckoutForm({
@@ -313,61 +344,125 @@ export function CheckoutForm({
       </Card>
 
       {finalTotal > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">{t("paymentMethod")}</CardTitle>
+        <Card className="rounded-2xl border-slate-200/80 shadow-xs">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg font-bold text-slate-900">{t("paymentMethod")}</CardTitle>
+            <p className="text-xs text-slate-500">
+              {locale === "bn"
+                ? "আপনার পছন্দের পেমেন্ট মাধ্যম বেছে নিন"
+                : "Choose your preferred payment method below"}
+            </p>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid gap-2 sm:grid-cols-2">
-              {methods?.automated.providers.map((prov) => (
-                <button
-                  key={prov}
-                  type="button"
-                  onClick={() => {
-                    setPaymentMode("automated");
-                    setPaymentMethod(prov);
-                  }}
-                  className={`rounded-lg border p-3 text-left text-sm font-medium transition ${
-                    paymentMode === "automated" && paymentMethod === prov
-                      ? "border-emerald-600 bg-emerald-50 text-emerald-900"
-                      : "hover:bg-slate-50"
-                  }`}
-                >
-                  {t("automatedTab")} ({prov.toUpperCase()})
-                </button>
-              ))}
+            <div className="grid gap-3 sm:grid-cols-2">
+              {methods?.automated.providers.map((prov) => {
+                const selected = paymentMode === "automated" && paymentMethod === prov;
+                return (
+                  <button
+                    key={prov}
+                    type="button"
+                    onClick={() => {
+                      setPaymentMode("automated");
+                      setPaymentMethod(prov);
+                    }}
+                    className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition ${
+                      selected
+                        ? "border-indigo-500 bg-indigo-50/70 ring-2 ring-indigo-500/20"
+                        : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70"
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <PaymentProviderBadge provider={prov} />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-slate-900">
+                          {prov.toUpperCase()}
+                        </p>
+                        <p className="truncate text-[11px] text-slate-500">
+                          {t("automatedTab")}
+                        </p>
+                      </div>
+                    </div>
+                    {selected && (
+                      <CheckCircle2 className="h-5 w-5 shrink-0 text-indigo-600" />
+                    )}
+                  </button>
+                );
+              })}
 
-              {methods?.manual.map((ch) => (
-                <button
-                  key={ch.provider}
-                  type="button"
-                  onClick={() => {
-                    setPaymentMode("manual");
-                    setPaymentMethod(ch.provider);
-                  }}
-                  className={`rounded-lg border p-3 text-left text-sm font-medium capitalize transition ${
-                    paymentMode === "manual" && paymentMethod === ch.provider
-                      ? "border-emerald-600 bg-emerald-50 text-emerald-900"
-                      : "hover:bg-slate-50"
-                  }`}
-                >
-                  Manual {ch.provider}
-                </button>
-              ))}
+              {methods?.manual.map((ch) => {
+                const selected = paymentMode === "manual" && paymentMethod === ch.provider;
+                const isBkash = ch.provider.toLowerCase() === "bkash";
+                const isNagad = ch.provider.toLowerCase() === "nagad";
+                const displayName = isBkash
+                  ? locale === "bn"
+                    ? "বিকাশ (bKash)"
+                    : "bKash"
+                  : isNagad
+                    ? locale === "bn"
+                      ? "নগদ (Nagad)"
+                      : "Nagad"
+                    : ch.provider.toUpperCase();
+                const activeClasses = isBkash
+                  ? "border-[#E2136E] bg-pink-50/60 ring-2 ring-[#E2136E]/15"
+                  : isNagad
+                    ? "border-[#F7941D] bg-orange-50/60 ring-2 ring-[#F7941D]/15"
+                    : "border-indigo-500 bg-indigo-50/70 ring-2 ring-indigo-500/20";
+
+                return (
+                  <button
+                    key={ch.provider}
+                    type="button"
+                    onClick={() => {
+                      setPaymentMode("manual");
+                      setPaymentMethod(ch.provider);
+                    }}
+                    className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition ${
+                      selected
+                        ? activeClasses
+                        : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70"
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <PaymentProviderBadge provider={ch.provider} />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-slate-900">{displayName}</p>
+                        <p className="truncate text-[11px] text-slate-500">
+                          {locale === "bn" ? "সেন্ড মানি • ম্যানুয়াল" : "Send Money • Manual"}
+                        </p>
+                      </div>
+                    </div>
+                    {selected && (
+                      <CheckCircle2
+                        className={`h-5 w-5 shrink-0 ${
+                          isBkash
+                            ? "text-[#E2136E]"
+                            : isNagad
+                              ? "text-[#F7941D]"
+                              : "text-indigo-600"
+                        }`}
+                      />
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
             {paymentMode === "manual" && (
-              <div className="space-y-4 rounded-lg border border-emerald-200 bg-emerald-50/50 p-4">
+              <div className="space-y-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4">
                 {activeManualChannel && (
-                  <div className="space-y-2 text-sm">
-                    <div className="flex items-center justify-between gap-2 rounded-md bg-white p-2.5 border">
-                      <div>
-                        <span className="text-xs uppercase text-slate-500">
-                          {activeManualChannel.provider} ({activeManualChannel.accountType})
-                        </span>
-                        <p className="font-mono text-base font-bold text-slate-900">
-                          {activeManualChannel.accountNumber || "01700000000"}
-                        </p>
+                  <div className="space-y-3 text-sm">
+                    {/* Account Number Copy Box */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-xs">
+                      <div className="flex items-center gap-3">
+                        <PaymentProviderBadge provider={activeManualChannel.provider} />
+                        <div>
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                            {activeManualChannel.provider} ({activeManualChannel.accountType})
+                          </span>
+                          <p className="font-mono text-base font-extrabold text-slate-900">
+                            {activeManualChannel.accountNumber || "01700000000"}
+                          </p>
+                        </div>
                       </div>
                       <Button
                         type="button"
@@ -380,15 +475,86 @@ export function CheckoutForm({
                         ) : (
                           <Copy className="h-4 w-4" />
                         )}
-                        <span className="ml-1">{copiedNumber ? t("copied") : t("copyNumber")}</span>
+                        <span className="ml-1.5">{copiedNumber ? t("copied") : t("copyNumber")}</span>
                       </Button>
                     </div>
-                    <p className="text-xs text-slate-600">
-                      {locale === "bn" && activeManualChannel.instructionsBn
+
+                    {/* Step-by-Step Direction Box */}
+                    <div className="rounded-xl border border-emerald-200/70 bg-white/90 p-3.5">
+                      <p className="mb-2 text-xs font-bold uppercase tracking-wide text-emerald-800">
+                        {locale === "bn"
+                          ? "পেমেন্ট করার সহজ ৩টি ধাপ:"
+                          : "3 Easy Steps to Complete Payment:"}
+                      </p>
+                      <ol className="space-y-1.5 text-xs leading-relaxed text-slate-700">
+                        <li className="flex items-start gap-2">
+                          <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[10px] font-bold text-white">
+                            1
+                          </span>
+                          <span>
+                            {locale === "bn" ? (
+                              <>
+                                আপনার{" "}
+                                <strong className="capitalize">{activeManualChannel.provider}</strong>{" "}
+                                অ্যাপ বা ডায়াল (
+                                {activeManualChannel.provider.toLowerCase() === "bkash"
+                                  ? "*247#"
+                                  : "*167#"}
+                                ) থেকে <strong>&ldquo;Send Money&rdquo;</strong> অপশনে যান।
+                              </>
+                            ) : (
+                              <>
+                                Open your{" "}
+                                <strong className="capitalize">{activeManualChannel.provider}</strong>{" "}
+                                App or dial{" "}
+                                {activeManualChannel.provider.toLowerCase() === "bkash"
+                                  ? "*247#"
+                                  : "*167#"}{" "}
+                                and select <strong>&ldquo;Send Money&rdquo;</strong>.
+                              </>
+                            )}
+                          </span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[10px] font-bold text-white">
+                            2
+                          </span>
+                          <span>
+                            {locale === "bn" ? (
+                              <>
+                                ওপরের নম্বরে ঠিক <strong>৳{finalTotal}</strong> টাকা পাঠান (Account Type:{" "}
+                                <span className="capitalize">{activeManualChannel.accountType}</span>)।
+                              </>
+                            ) : (
+                              <>
+                                Send exactly <strong>৳{finalTotal}</strong> to the number above (
+                                <span className="capitalize">{activeManualChannel.accountType}</span>{" "}
+                                account).
+                              </>
+                            )}
+                          </span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[10px] font-bold text-white">
+                            3
+                          </span>
+                          <span>
+                            {locale === "bn"
+                              ? "টাকা পাঠানোর পর আপনার Sender Number এবং SMS/অ্যাপে পাওয়া Transaction ID (TrxID) নিচে লিখে Place Order বাটনে ক্লিক করুন।"
+                              : "Enter your Sender Number and the Transaction ID (TrxID) from your confirmation SMS below, then click Place Order."}
+                          </span>
+                        </li>
+                      </ol>
+                      {(locale === "bn"
                         ? activeManualChannel.instructionsBn
-                        : activeManualChannel.instructions ||
-                          `Send ৳${finalTotal} to the number above and enter your Sender Number & TrxID below.`}
-                    </p>
+                        : activeManualChannel.instructions) && (
+                        <p className="mt-2 border-t border-slate-100 pt-2 text-[11px] font-medium text-slate-600">
+                          {locale === "bn"
+                            ? activeManualChannel.instructionsBn
+                            : activeManualChannel.instructions}
+                        </p>
+                      )}
+                    </div>
                   </div>
                 )}
 
@@ -447,7 +613,7 @@ export function CheckoutForm({
         type="submit"
         size="lg"
         disabled={submitting || items.length === 0}
-        className="w-full gap-2 bg-emerald-600 hover:bg-emerald-700 text-base"
+        className="w-full gap-2 text-base"
       >
         {submitting ? (
           <Loader2 className="h-5 w-5 animate-spin" />

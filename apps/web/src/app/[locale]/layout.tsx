@@ -27,7 +27,7 @@ export default async function LocaleLayout({
     <NextIntlClientProvider locale={locale} messages={messages}>
       <CartProvider>
         {r2Cdn && <link rel="preconnect" href={r2Cdn} crossOrigin="anonymous" />}
-        <div className="flex min-h-screen flex-col bg-slate-50">
+        <div className="flex min-h-screen flex-col bg-[#FAFAFA]">
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />

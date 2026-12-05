@@ -60,7 +60,7 @@ export async function sendBdSmsDownloadDelivery(
 ): Promise<boolean> {
   const smsApiUrl = process.env.BD_SMS_GATEWAY_URL;
   const smsApiKey = process.env.BD_SMS_API_KEY;
-  const senderId = process.env.BD_SMS_SENDER_ID || "DigitalStore";
+  const senderId = process.env.BD_SMS_SENDER_ID || "DigiPerch";
   if (!smsApiUrl || !smsApiKey || params.downloadUrls.length === 0) {
     return false;
   }

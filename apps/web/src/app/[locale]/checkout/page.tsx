@@ -26,7 +26,7 @@ export default function CheckoutPage() {
         <div className="rounded-lg border bg-white p-8 text-center">
           <p className="text-slate-600">{cartT("empty")}</p>
           <Link href={`/${locale}/products`} className="mt-4 inline-block">
-            <Button className="bg-emerald-600 hover:bg-emerald-700">{cartT("browse")}</Button>
+            <Button variant="default">{cartT("browse")}</Button>
           </Link>
         </div>
       ) : (

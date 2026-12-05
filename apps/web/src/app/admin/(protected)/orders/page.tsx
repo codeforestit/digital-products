@@ -97,18 +97,21 @@ export default function AdminOrdersPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-slate-900">Orders &amp; Verification Queue</h1>
-        <div className="flex flex-wrap gap-2">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Orders &amp; Verification Queue</h1>
+          <p className="text-sm text-slate-500">Verify MFS transactions, approve downloads, or manage refunds</p>
+        </div>
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Order #, Email, Phone, TrxID..."
-            className="w-60 bg-white"
+            className="w-full bg-white sm:w-60"
           />
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-md border bg-white px-3 py-2 text-sm"
+            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 sm:w-auto"
           >
             <option value="">All Statuses</option>
             <option value="pending_verification">Pending Verification</option>
@@ -120,12 +123,37 @@ export default function AdminOrdersPage() {
         </div>
       </div>
 
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-2xl bg-[#FDF3EA] p-4">
+          <p className="text-xs font-medium text-slate-600">Orders in View</p>
+          <p className="mt-1.5 text-2xl font-extrabold text-slate-900">{orders.length}</p>
+        </div>
+        <div className="rounded-2xl bg-[#FDF2F4] p-4">
+          <p className="text-xs font-medium text-slate-600">Pending Verification</p>
+          <p className="mt-1.5 text-2xl font-extrabold text-rose-700">
+            {orders.filter((o) => o.paymentStatus === "pending_verification").length}
+          </p>
+        </div>
+        <div className="rounded-2xl bg-[#ECFDF5] p-4">
+          <p className="text-xs font-medium text-slate-600">Paid Orders</p>
+          <p className="mt-1.5 text-2xl font-extrabold text-emerald-700">
+            {orders.filter((o) => o.paymentStatus === "paid").length}
+          </p>
+        </div>
+        <div className="rounded-2xl bg-[#EFF4FE] p-4">
+          <p className="text-xs font-medium text-slate-600">Total Value</p>
+          <p className="mt-1.5 text-2xl font-extrabold text-slate-900">
+            ৳{orders.reduce((s, o) => s + o.totalAmount, 0).toLocaleString()}
+          </p>
+        </div>
+      </div>
+
       {loading ? (
         <div className="flex justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin text-emerald-600" />
         </div>
       ) : (
-        <Table>
+        <Table className="min-w-[760px]">
           <TableHeader>
             <TableRow>
               <TableHead>Order #</TableHead>

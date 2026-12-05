@@ -26,7 +26,7 @@ export async function createMailTransporter(): Promise<MailTransportContext> {
     },
   });
 
-  const senderName = settings.senderName || "Digital Product Store";
+  const senderName = settings.senderName || "DigiPerch";
   const senderEmail = settings.senderEmail || settings.smtpUser;
   const fromAddress = `"${senderName}" <${senderEmail}>`;
 
