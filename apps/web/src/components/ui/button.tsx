@@ -3,14 +3,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-all duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-all duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#44ED90] disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         default:
-          "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-500/20 hover:from-indigo-500 hover:to-violet-500",
+          "bg-gradient-to-r from-[#0A5A57] via-[#0E7A6D] to-[#44ED90] text-white shadow-sm shadow-[#0A5A57]/25 hover:from-[#084A47] hover:to-[#36D67D] [text-shadow:0_1px_1px_rgba(0,0,0,0.2)]",
         emerald:
-          "bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-500",
+          "bg-gradient-to-r from-[#0A5A57] to-[#44ED90] text-white shadow-sm shadow-[#0A5A57]/25 hover:from-[#084A47] hover:to-[#36D67D] [text-shadow:0_1px_1px_rgba(0,0,0,0.2)]",
         sky: "border border-sky-200 bg-sky-50 text-sky-700 hover:border-sky-600 hover:bg-sky-600 hover:text-white",
         amber:
           "border border-amber-200 bg-amber-50 text-amber-700 hover:border-amber-500 hover:bg-amber-500 hover:text-white",
@@ -23,7 +23,7 @@ const buttonVariants = cva(
         outline: "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
         secondary: "bg-slate-100 text-slate-800 hover:bg-slate-200/70",
         ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
-        link: "text-indigo-600 underline-offset-4 hover:underline",
+        link: "text-[#0A5A57] underline-offset-4 hover:underline",
       },
       size: {
         default: "h-10 px-4 py-2",

@@ -52,11 +52,11 @@ export default function OrderLookupPage() {
   };
 
   return (
-    <div className="min-h-[70vh] bg-gradient-to-b from-indigo-50/40 via-white to-white px-4 py-12 sm:py-16">
+    <div className="min-h-[70vh] bg-gradient-to-b from-[#44ED90]/10 via-white to-white px-4 py-12 sm:py-16">
       <div className="container mx-auto max-w-md">
         <Card className="rounded-3xl border-slate-200/80 shadow-lg shadow-slate-200/50">
           <CardHeader className="pb-4 text-center">
-            <span className="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25">
+            <span className="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0A5A57] to-[#44ED90] text-white shadow-md shadow-[#0A5A57]/25">
               <PackageSearch className="h-6 w-6" />
             </span>
             <CardTitle className="text-2xl font-extrabold tracking-tight text-slate-900">

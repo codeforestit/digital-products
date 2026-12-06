@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
-import { ShoppingBag, ShoppingCart, Search, Globe, PackageSearch, User } from "lucide-react";
+import { ShoppingCart, Search, Globe, PackageSearch, User } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,11 +29,16 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-md">
       <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4">
-        <Link href={`/${locale}`} className="flex items-center gap-2.5 font-bold text-slate-900">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-white shadow-sm">
-            <ShoppingBag className="h-4 w-4" />
+        <Link href={`/${locale}`} className="flex items-center gap-2 font-bold text-slate-900">
+          <img
+            src="/images/digiperch-icon.png"
+            alt="DigiPerch"
+            className="h-9 w-9 shrink-0 object-contain"
+          />
+          <span className="hidden text-lg font-extrabold tracking-tight sm:inline">
+            <span className="text-[#0A5A57]">Digi</span>
+            <span className="text-[#169C6B]">Perch</span>
           </span>
-          <span className="hidden text-lg font-extrabold tracking-tight sm:inline">{t("brand")}</span>
         </Link>
 
         <form onSubmit={handleSearch} className="hidden max-w-md flex-1 items-center gap-2 md:flex">

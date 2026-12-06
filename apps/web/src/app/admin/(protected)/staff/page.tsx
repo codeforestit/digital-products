@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import type { AdminUserDTO } from "@digital-product/shared";
 import { Pencil, Plus, Upload } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useToast } from "@/components/ui/toast";
 
 export default function AdminStaffPage() {
+  const router = useRouter();
   const { toast } = useToast();
   const [staff, setStaff] = useState<AdminUserDTO[]>([]);
   const [open, setOpen] = useState(false);
@@ -159,6 +161,7 @@ export default function AdminStaffPage() {
       });
       setEditing(null);
       void loadStaff();
+      router.refresh();
     } else {
       const detail = json.error?.details?.map((d) => `${d.field}: ${d.message}`).join(", ");
       toast({

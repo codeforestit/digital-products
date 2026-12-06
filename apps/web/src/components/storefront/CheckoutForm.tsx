@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -11,7 +12,17 @@ import {
   type PaymentMethod,
   type PaymentMode,
 } from "@digital-product/shared";
-import { Check, CheckCircle2, Copy, CreditCard, Loader2, ShieldCheck, Tag } from "lucide-react";
+import {
+  Check,
+  CheckCircle2,
+  Copy,
+  CreditCard,
+  Loader2,
+  ShieldCheck,
+  Tag,
+  UserCheck,
+  UserPlus,
+} from "lucide-react";
 import { trackEvent } from "@/lib/pixel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -93,6 +104,12 @@ export function CheckoutForm({
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [accountChecked, setAccountChecked] = useState(false);
+  const [signedInCustomer, setSignedInCustomer] = useState<{
+    name: string;
+    email: string;
+    phone: string;
+  } | null>(null);
 
   const subtotal = items.reduce((sum, item) => {
     const eff =
@@ -121,6 +138,31 @@ export function CheckoutForm({
         }
       })
       .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    void fetch("/api/v1/account/profile", { credentials: "include" })
+      .then(async (r) => {
+        if (!r.ok) return null;
+        return (await r.json()) as {
+          profile?: { name?: string; email?: string; phone?: string };
+        };
+      })
+      .then((json) => {
+        if (json?.profile?.email) {
+          const p = {
+            name: json.profile.name || "",
+            email: json.profile.email || "",
+            phone: json.profile.phone || "",
+          };
+          setSignedInCustomer(p);
+          setCustomerName((prev) => prev || p.name);
+          setCustomerEmail((prev) => prev || p.email);
+          setCustomerPhone((prev) => prev || p.phone);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setAccountChecked(true));
   }, []);
 
   const handleApplyCoupon = async (codeToValidate = couponInput) => {
@@ -260,6 +302,51 @@ export function CheckoutForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {accountChecked && !signedInCustomer && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200/80 bg-amber-50/80 p-4 shadow-xs">
+          <div className="flex min-w-0 flex-1 items-start gap-3">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+              <UserPlus className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-slate-900">
+                {locale === "bn"
+                  ? "ডাউনলোড নিরাপদ রাখতে আগে অ্যাকাউন্ট তৈরি / লগইন করুন"
+                  : "Sign in or create an account before checkout"}
+              </p>
+              <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                {locale === "bn"
+                  ? "অ্যাকাউন্টে লগইন করে অর্ডার করলে আপনার সব প্রোডাক্ট, ডাউনলোড লিংক ও রসিদ অ্যাকাউন্টে সেভ থাকবে এবং পরবর্তীতে যেকোনো সময় ডাউনলোড করতে পারবেন।"
+                  : "Signing in saves your purchased products, download links, and receipts safely inside your account so you can re-download anytime."}
+              </p>
+            </div>
+          </div>
+          <Link href={`/${locale}/account`} className="shrink-0">
+            <Button type="button" size="sm" variant="default" className="gap-1.5">
+              <UserPlus className="h-3.5 w-3.5" />
+              {locale === "bn" ? "অ্যাকাউন্ট তৈরি / লগইন" : "Create Account / Sign In"}
+            </Button>
+          </Link>
+        </div>
+      )}
+
+      {signedInCustomer && (
+        <div className="flex items-center gap-3 rounded-2xl border border-[#44ED90]/60 bg-[#44ED90]/15 px-4 py-3 text-xs font-medium text-[#0A5A57]">
+          <UserCheck className="h-4 w-4 shrink-0 text-[#0A5A57]" />
+          <span>
+            {locale === "bn" ? (
+              <>
+                <strong>{signedInCustomer.name}</strong> ({signedInCustomer.email}) হিসেবে লগইন করা আছে — আপনার সব ডাউনলোড অ্যাকাউন্টে সেভ থাকবে।
+              </>
+            ) : (
+              <>
+                Signed in as <strong>{signedInCustomer.name}</strong> ({signedInCustomer.email}) — your downloads will be saved safely in your account.
+              </>
+            )}
+          </span>
+        </div>
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">{t("contactInfo")}</CardTitle>

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ShoppingBag } from "lucide-react";
 
 export function Footer() {
   const t = useTranslations("footer");
@@ -14,10 +13,17 @@ export function Footer() {
       <div className="container mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-12 md:grid-cols-3">
         <div>
           <div className="flex items-center gap-2.5 font-bold text-white">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-white shadow-sm">
-              <ShoppingBag className="h-4 w-4" />
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs">
+              <img
+                src="/images/digiperch-icon.png"
+                alt="DigiPerch"
+                className="h-full w-full object-contain"
+              />
             </span>
-            <span className="text-lg font-extrabold tracking-tight">{nav("brand")}</span>
+            <span className="text-lg font-extrabold tracking-tight">
+              <span className="text-[#44ED90]">Digi</span>
+              <span className="text-white">Perch</span>
+            </span>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-slate-400">{t("tagline")}</p>
         </div>

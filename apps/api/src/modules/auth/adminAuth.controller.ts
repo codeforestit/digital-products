@@ -105,7 +105,14 @@ export async function resetAdminPasswordHandler(req: Request, res: Response): Pr
 export async function getAdminMeHandler(req: Request, res: Response): Promise<void> {
   const admin = req.admin!;
   const response: ApiResponse<{
-    admin: { _id: string; name: string; email: string; role: typeof admin.role };
+    admin: {
+      _id: string;
+      name: string;
+      email: string;
+      role: typeof admin.role;
+      avatarUrl?: string | null;
+      designation?: string | null;
+    };
   }> = {
     success: true,
     data: {
@@ -114,6 +121,8 @@ export async function getAdminMeHandler(req: Request, res: Response): Promise<vo
         name: admin.name,
         email: admin.email,
         role: admin.role,
+        avatarUrl: admin.avatarUrl ?? null,
+        designation: admin.designation ?? null,
       },
     },
   };

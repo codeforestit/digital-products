@@ -63,10 +63,10 @@ export default async function StorefrontHomePage({
       {/* Modern Next UI Hero Section */}
       <section className="relative overflow-hidden border-b border-slate-100 bg-white px-4 py-16">
         <div className="container mx-auto max-w-6xl text-center">
-          <span className="animate-badge-float inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50 px-4 py-1.5 text-xs font-semibold text-emerald-700 shadow-xs transition-transform duration-300 hover:scale-105">
+          <span className="animate-badge-float inline-flex items-center gap-2 rounded-full border border-[#44ED90]/60 bg-[#44ED90]/15 px-4 py-1.5 text-xs font-semibold text-[#0A5A57] shadow-xs transition-transform duration-300 hover:scale-105">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#44ED90] opacity-80" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#0A5A57]" />
             </span>
             {t("hero.badge")}
           </span>

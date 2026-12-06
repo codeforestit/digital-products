@@ -67,8 +67,8 @@ export default async function CatalogPage({
         {/* Catalog Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-              <Sparkles className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#44ED90]/50 bg-[#44ED90]/15 px-3 py-1 text-xs font-semibold text-[#0A5A57]">
+              <Sparkles className="h-3.5 w-3.5 text-[#0A5A57]" />
               {isBn ? "ডিজিটাল ক্যাটালগ" : "Digital Catalog"}
             </span>
             <h1 className="mt-2.5 text-3xl font-extrabold tracking-tight text-slate-900">
@@ -137,7 +137,7 @@ export default async function CatalogPage({
             />
             <button
               type="submit"
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 text-sm font-semibold text-white shadow-sm shadow-indigo-500/25 transition hover:from-indigo-500 hover:to-violet-500 active:scale-[0.98]"
+              className="inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#0A5A57] via-[#0E7A6D] to-[#44ED90] px-5 text-sm font-semibold text-white shadow-sm shadow-[#0A5A57]/25 transition hover:from-[#084A47] hover:to-[#36D67D] active:scale-[0.98] [text-shadow:0_1px_1px_rgba(0,0,0,0.2)]"
             >
               {t("applyFilter")}
             </button>

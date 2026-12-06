@@ -74,7 +74,7 @@ export function LandingPageRenderer({
                   {(locale === "bn" ? (c.labelBn as string) : (c.label as string)) ||
                     "Limited Flash Offer Ends In:"}
                 </span>
-                <span className="rounded-md bg-gradient-to-r from-indigo-600 to-violet-600 px-2.5 py-0.5 font-mono text-xs font-bold text-white">
+                <span className="rounded-md bg-gradient-to-r from-[#0A5A57] to-[#44ED90] px-2.5 py-0.5 font-mono text-xs font-bold text-white">
                   {mins}:{secs}
                 </span>
               </span>
@@ -112,7 +112,7 @@ export function LandingPageRenderer({
 
                 <div className="grid items-center gap-10 lg:grid-cols-2">
                   <div className="text-center lg:text-left">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1 text-xs font-semibold text-indigo-700">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#44ED90]/60 bg-[#44ED90]/15 px-3.5 py-1 text-xs font-semibold text-[#0A5A57]">
                       <Sparkles className="h-3.5 w-3.5" />
                       {(c.badge as string) || "Special Offer"}
                     </span>
@@ -134,7 +134,7 @@ export function LandingPageRenderer({
                         <ArrowRight className="ml-2 h-4 w-4" />
                       </Button>
                       {autoCouponCode && (
-                        <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
+                        <span className="rounded-lg border border-[#44ED90]/60 bg-[#44ED90]/15 px-3 py-2 text-xs font-semibold text-[#0A5A57]">
                           Coupon {autoCouponCode} Auto-Applied
                         </span>
                       )}

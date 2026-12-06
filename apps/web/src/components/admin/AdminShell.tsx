@@ -193,10 +193,17 @@ export function AdminShell({
     <div className="flex h-full flex-col bg-[#111315] text-slate-300">
       <div className="flex h-16 items-center justify-between px-5">
         <Link href="/admin" className="flex items-center gap-2.5">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-white shadow-sm">
-            <ShoppingBag className="h-4 w-4" />
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white p-0.5 shadow-sm">
+            <img
+              src="/images/digiperch-icon.png"
+              alt="DigiPerch"
+              className="h-full w-full object-contain"
+            />
           </span>
-          <span className="text-lg font-bold tracking-tight text-white">DigiPerch</span>
+          <span className="text-lg font-bold tracking-tight">
+            <span className="text-[#44ED90]">Digi</span>
+            <span className="text-white">Perch</span>
+          </span>
         </Link>
         <span className="rounded bg-white/10 px-2 py-0.5 text-[10px] font-medium text-slate-300">
           {admin.role === "super_admin" ? "Admin" : "Staff"}
@@ -226,7 +233,7 @@ export function AdminShell({
                       : "text-slate-400 hover:bg-white/5 hover:text-slate-100"
                   }`}
                 >
-                  <Icon className={`h-4 w-4 ${active ? "text-emerald-400" : "text-slate-400"}`} />
+                  <Icon className={`h-4 w-4 ${active ? "text-[#44ED90]" : "text-slate-400"}`} />
                   <span className="flex-1">{item.label}</span>
                   {item.href === "/admin/orders" && pendingCount > 0 && (
                     <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-bold text-white">
