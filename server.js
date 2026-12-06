@@ -1,30 +1,50 @@
-const { createServer } = require("http");
-const { parse } = require("url");
-const next = require("next");
+const http = require("node:http");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+const { createRequire } = require("node:module");
 
-const dev = process.env.NODE_ENV !== "production";
-const hostname = process.env.HOSTNAME || "localhost";
 const port = parseInt(process.env.PORT || "3000", 10);
+const dev = process.env.NODE_ENV !== "production";
 
-const app = next({ dev, hostname, port });
-const handle = app.getRequestHandler();
+async function startUnifiedServer() {
+    // 1. Load Express API & DB/Redis from built apps/api/dist
+    const apiDist = path.join(__dirname, "apps", "api", "dist");
+    const { app: apiApp } = await import(pathToFileURL(path.join(apiDist, "app.js")).href);
+    const { connectDB } = await import(pathToFileURL(path.join(apiDist, "config", "db.js")).href);
+    const { connectRedis } = await import(pathToFileURL(path.join(apiDist, "config", "redis.js")).href);
 
-app.prepare().then(() => {
-    createServer(async (req, res) => {
-        try {
-            const parsedUrl = parse(req.url, true);
-            await handle(req, res, parsedUrl);
-        } catch (err) {
-            console.error("Error occurred handling", req.url, err);
-            res.statusCode = 500;
-            res.end("Internal Server Error");
+    await connectDB();
+
+    try {
+        await connectRedis();
+    } catch (err) {
+        console.warn("Starting without active Redis:", err.message);
+    }
+
+    // 2. Load Next.js safely from apps/web
+    const webDir = path.join(__dirname, "apps", "web");
+    const webRequire = createRequire(path.join(webDir, "package.json"));
+    const next = webRequire("next");
+
+    const nextApp = next({ dev, dir: webDir });
+    const handle = nextApp.getRequestHandler();
+    await nextApp.prepare();
+
+    // 3. Route /api & /health to Express, everything else to Next.js
+    const server = http.createServer((req, res) => {
+        const url = req.url || "/";
+        if (url.startsWith("/api") || url.startsWith("/health")) {
+            return apiApp(req, res);
         }
-    })
-        .once("error", (err) => {
-            console.error(err);
-            process.exit(1);
-        })
-        .listen(port, () => {
-            console.log(`> Ready on http://${hostname}:${port}`);
-        });
+        return handle(req, res);
+    });
+
+    server.listen(port, () => {
+        console.log(`> DigiPerch Unified Server ready on port ${port} (${process.env.NODE_ENV})`);
+    });
+}
+
+startUnifiedServer().catch((err) => {
+    console.error("Failed to start unified server:", err);
+    process.exit(1);
 });
