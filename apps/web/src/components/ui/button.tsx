@@ -11,6 +11,7 @@ const buttonVariants = cva(
           "bg-gradient-to-r from-[#0A5A57] via-[#0E7A6D] to-[#44ED90] text-white shadow-sm shadow-[#0A5A57]/25 hover:from-[#084A47] hover:to-[#36D67D] [text-shadow:0_1px_1px_rgba(0,0,0,0.2)]",
         emerald:
           "bg-gradient-to-r from-[#0A5A57] to-[#44ED90] text-white shadow-sm shadow-[#0A5A57]/25 hover:from-[#084A47] hover:to-[#36D67D] [text-shadow:0_1px_1px_rgba(0,0,0,0.2)]",
+        mint: "border border-[#44ED90]/70 bg-[#44ED90]/15 text-[#0A5A57] hover:border-[#0A5A57] hover:bg-[#0A5A57] hover:text-white",
         sky: "border border-sky-200 bg-sky-50 text-sky-700 hover:border-sky-600 hover:bg-sky-600 hover:text-white",
         amber:
           "border border-amber-200 bg-amber-50 text-amber-700 hover:border-amber-500 hover:bg-amber-500 hover:text-white",

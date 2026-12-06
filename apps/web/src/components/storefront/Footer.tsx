@@ -13,13 +13,11 @@ export function Footer() {
       <div className="container mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-12 md:grid-cols-3">
         <div>
           <div className="flex items-center gap-2.5 font-bold text-white">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs">
-              <img
-                src="/images/digiperch-icon.png"
-                alt="DigiPerch"
-                className="h-full w-full object-contain"
-              />
-            </span>
+            <img
+              src="/images/digiperch-icon.png"
+              alt="DigiPerch"
+              className="h-9 w-9 shrink-0 object-contain"
+            />
             <span className="text-lg font-extrabold tracking-tight">
               <span className="text-[#44ED90]">Digi</span>
               <span className="text-white">Perch</span>

@@ -29,7 +29,7 @@ export function ProductDetailActions({ product }: { product: ProductDTO }) {
     <div className="flex flex-wrap gap-3 pt-2">
       <Button
         size="lg"
-        variant="sky"
+        variant="mint"
         onClick={() => addItem(payload)}
         className="flex-1 gap-2"
       >

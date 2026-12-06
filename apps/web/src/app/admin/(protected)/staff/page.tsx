@@ -31,6 +31,11 @@ export default function AdminStaffPage() {
   const [editBio, setEditBio] = useState("");
   const [editPassword, setEditPassword] = useState("");
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [cropSrc, setCropSrc] = useState<string | null>(null);
+  const [cropName, setCropName] = useState("avatar.png");
+  const [cropZoom, setCropZoom] = useState(1.15);
+  const [cropX, setCropX] = useState(0);
+  const [cropY, setCropY] = useState(-10);
 
   const loadStaff = useCallback(async () => {
     const res = await fetch("/api/v1/admin/staff");
@@ -83,19 +88,100 @@ export default function AdminStaffPage() {
     setEditDesignation(item.designation ?? "");
     setEditBio(item.bio ?? "");
     setEditPassword("");
+    setCropSrc(null);
   };
 
-  const handleAvatarUpload = async (file: File) => {
+  const renderCrispAvatarBlob = async (): Promise<Blob> => {
+    if (!cropSrc) throw new Error("No image selected");
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Failed to load image"));
+      el.src = cropSrc;
+    });
+
+    const minDim = Math.min(img.naturalWidth, img.naturalHeight);
+    const cropSize = minDim / cropZoom;
+    const maxShiftX = (img.naturalWidth - cropSize) / 2;
+    const maxShiftY = (img.naturalHeight - cropSize) / 2;
+    const sx = Math.max(
+      0,
+      Math.min(img.naturalWidth - cropSize, (img.naturalWidth - cropSize) / 2 + (cropX / 50) * maxShiftX)
+    );
+    const sy = Math.max(
+      0,
+      Math.min(img.naturalHeight - cropSize, (img.naturalHeight - cropSize) / 2 + (cropY / 50) * maxShiftY)
+    );
+
+    // Step-down resampling keeps large photos razor-sharp at 256x256
+    let curW = Math.max(256, Math.round(cropSize));
+    let curCanvas = document.createElement("canvas");
+    curCanvas.width = curW;
+    curCanvas.height = curW;
+    const curCtx = curCanvas.getContext("2d");
+    if (!curCtx) throw new Error("Canvas unsupported");
+    curCtx.imageSmoothingEnabled = true;
+    curCtx.imageSmoothingQuality = "high";
+    curCtx.drawImage(img, sx, sy, cropSize, cropSize, 0, 0, curW, curW);
+
+    while (curW > 512) {
+      const nextW = Math.max(256, Math.round(curW / 2));
+      const nextCanvas = document.createElement("canvas");
+      nextCanvas.width = nextW;
+      nextCanvas.height = nextW;
+      const nextCtx = nextCanvas.getContext("2d");
+      if (!nextCtx) break;
+      nextCtx.imageSmoothingEnabled = true;
+      nextCtx.imageSmoothingQuality = "high";
+      nextCtx.drawImage(curCanvas, 0, 0, curW, curW, 0, 0, nextW, nextW);
+      curCanvas = nextCanvas;
+      curW = nextW;
+    }
+
+    const outCanvas = document.createElement("canvas");
+    outCanvas.width = 256;
+    outCanvas.height = 256;
+    const outCtx = outCanvas.getContext("2d");
+    if (!outCtx) throw new Error("Canvas unsupported");
+    outCtx.imageSmoothingEnabled = true;
+    outCtx.imageSmoothingQuality = "high";
+    outCtx.drawImage(curCanvas, 0, 0, curW, curW, 0, 0, 256, 256);
+
+    return new Promise<Blob>((resolve, reject) => {
+      outCanvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error("Failed to encode avatar"))),
+        "image/png",
+        1
+      );
+    });
+  };
+
+  const handleSelectAvatarFile = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setCropSrc(reader.result);
+        setCropName(file.name.replace(/\.[^.]+$/, "") + "-avatar.png");
+        setCropZoom(1.15);
+        setCropX(0);
+        setCropY(-10);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleConfirmCropUpload = async () => {
     setUploadingAvatar(true);
     try {
+      const blob = await renderCrispAvatarBlob();
       const presignRes = await fetch("/api/v1/admin/uploads/presign", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           bucketType: "public",
-          fileName: file.name,
-          contentType: file.type || "image/png",
-          fileSize: file.size,
+          fileName: cropName,
+          contentType: "image/png",
+          fileSize: blob.size,
         }),
       });
       const presignJson = (await presignRes.json()) as {
@@ -110,8 +196,8 @@ export default function AdminStaffPage() {
 
       const putRes = await fetch(presignJson.data.uploadUrl, {
         method: "PUT",
-        headers: { "Content-Type": file.type || "image/png" },
-        body: file,
+        headers: { "Content-Type": "image/png" },
+        body: blob,
       });
       if (!putRes.ok) {
         toast({ title: "Failed to upload avatar image", variant: "destructive" });
@@ -120,7 +206,8 @@ export default function AdminStaffPage() {
 
       if (presignJson.data.publicUrl) {
         setEditAvatarUrl(presignJson.data.publicUrl);
-        toast({ title: "Profile image uploaded" });
+        setCropSrc(null);
+        toast({ title: "Crisp 256x256 profile photo uploaded" });
       }
     } catch {
       toast({ title: "Network error during avatar upload", variant: "destructive" });
@@ -327,9 +414,9 @@ export default function AdminStaffPage() {
                 onChange={(e) => setEditAvatarUrl(e.target.value)}
                 placeholder="https://..."
               />
-              <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-violet-700 hover:underline">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#0A5A57] hover:underline">
                 <Upload className="h-3.5 w-3.5" />
-                {uploadingAvatar ? "Uploading..." : "Upload Profile Photo"}
+                {uploadingAvatar ? "Uploading..." : "Upload & Center Headshot"}
                 <input
                   type="file"
                   accept="image/*"
@@ -337,12 +424,96 @@ export default function AdminStaffPage() {
                   onChange={(e) => {
                     const f = e.target.files?.[0];
                     e.target.value = "";
-                    if (f) void handleAvatarUpload(f);
+                    if (f) handleSelectAvatarFile(f);
                   }}
                 />
               </label>
             </div>
           </div>
+
+          {cropSrc && (
+            <div className="space-y-3 rounded-2xl border border-[#44ED90]/60 bg-[#44ED90]/10 p-4">
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-full border-2 border-[#0A5A57] bg-white shadow-sm">
+                  <img
+                    src={cropSrc}
+                    alt="Headshot Preview"
+                    style={{
+                      transform: `scale(${cropZoom}) translate(${-cropX * 0.4}%, ${-cropY * 0.4}%)`,
+                      transformOrigin: "center center",
+                    }}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="min-w-[200px] flex-1 space-y-2 text-xs">
+                  <div>
+                    <div className="mb-0.5 flex justify-between font-medium text-slate-700">
+                      <span>Zoom</span>
+                      <span>{cropZoom.toFixed(2)}x</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="1"
+                      max="2.5"
+                      step="0.05"
+                      value={cropZoom}
+                      onChange={(e) => setCropZoom(Number(e.target.value))}
+                      className="w-full accent-[#0A5A57]"
+                    />
+                  </div>
+                  <div>
+                    <div className="mb-0.5 flex justify-between font-medium text-slate-700">
+                      <span>Left / Right</span>
+                      <span>{cropX}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="-50"
+                      max="50"
+                      step="1"
+                      value={cropX}
+                      onChange={(e) => setCropX(Number(e.target.value))}
+                      className="w-full accent-[#0A5A57]"
+                    />
+                  </div>
+                  <div>
+                    <div className="mb-0.5 flex justify-between font-medium text-slate-700">
+                      <span>Up / Down (Face Height)</span>
+                      <span>{cropY}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="-50"
+                      max="50"
+                      step="1"
+                      value={cropY}
+                      onChange={(e) => setCropY(Number(e.target.value))}
+                      className="w-full accent-[#0A5A57]"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setCropSrc(null)}
+                  disabled={uploadingAvatar}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => void handleConfirmCropUpload()}
+                  disabled={uploadingAvatar}
+                >
+                  {uploadingAvatar ? "Uploading..." : "Crop & Upload (256x256)"}
+                </Button>
+              </div>
+            </div>
+          )}
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>

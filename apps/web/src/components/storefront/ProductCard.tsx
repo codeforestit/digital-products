@@ -65,11 +65,11 @@ export function ProductCard({ product }: { product: ProductDTO }) {
       </Link>
 
       <CardContent className="flex flex-1 flex-col p-4">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0A5A57]">
           {product.category}
         </span>
         <Link href={`/${locale}/products/${product.slug}`}>
-          <h3 className="mt-1 line-clamp-2 font-semibold text-slate-900 transition group-hover:text-indigo-600">
+          <h3 className="mt-1 line-clamp-2 font-semibold text-slate-900 transition group-hover:text-[#0A5A57]">
             {title}
           </h3>
         </Link>
@@ -83,7 +83,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
 
       <CardFooter className="grid grid-cols-2 gap-2 p-4 pt-0">
         <Button
-          variant="sky"
+          variant="mint"
           size="sm"
           onClick={() => addItem(cartPayload)}
           className="w-full gap-1"

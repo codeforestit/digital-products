@@ -84,7 +84,7 @@ export default async function StorefrontHomePage({
               </Button>
             </Link>
             <Link href={`/${locale}/order-lookup`}>
-              <Button size="lg" variant="sky" className="px-7">
+              <Button size="lg" variant="mint" className="px-7">
                 {t("hero.ctaSecondary")}
               </Button>
             </Link>

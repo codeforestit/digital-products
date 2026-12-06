@@ -193,13 +193,11 @@ export function AdminShell({
     <div className="flex h-full flex-col bg-[#111315] text-slate-300">
       <div className="flex h-16 items-center justify-between px-5">
         <Link href="/admin" className="flex items-center gap-2.5">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white p-0.5 shadow-sm">
-            <img
-              src="/images/digiperch-icon.png"
-              alt="DigiPerch"
-              className="h-full w-full object-contain"
-            />
-          </span>
+          <img
+            src="/images/digiperch-icon.png"
+            alt="DigiPerch"
+            className="h-8 w-8 shrink-0 object-contain"
+          />
           <span className="text-lg font-bold tracking-tight">
             <span className="text-[#44ED90]">Digi</span>
             <span className="text-white">Perch</span>
@@ -412,7 +410,7 @@ export function AdminShell({
                 <img
                   src={admin.avatarUrl}
                   alt={admin.name}
-                  className="h-9 w-9 rounded-full border border-slate-200 object-cover"
+                  className="h-9 w-9 shrink-0 rounded-full border border-slate-200 object-cover object-center"
                 />
               ) : (
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">
