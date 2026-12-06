@@ -47,7 +47,12 @@ async function startUnifiedServer() {
   });
 
   server.listen(port, () => {
-    console.log(`5. DigiPerch Server Ready! (port ${port}, ${process.env.NODE_ENV || "development"})`);
+    const addr = server.address();
+    const activePort = addr && typeof addr === "object" && addr.port ? addr.port : port;
+    if (!process.env.API_INTERNAL_URL && typeof activePort === "number") {
+      process.env.API_INTERNAL_URL = `http://127.0.0.1:${activePort}`;
+    }
+    console.log(`5. DigiPerch Server Ready! (port ${activePort}, ${process.env.NODE_ENV || "development"})`);
   });
 }
 

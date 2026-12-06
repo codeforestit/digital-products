@@ -4,7 +4,15 @@ export function getApiBaseUrl(): string {
   if (typeof window !== "undefined") {
     return "";
   }
-  return (process.env.API_INTERNAL_URL || "http://localhost:5000").replace(/\/$/, "");
+  const fallbackBase =
+    process.env.NODE_ENV === "production"
+      ? `http://127.0.0.1:${process.env.PORT || 3000}`
+      : "http://localhost:5000";
+  return (
+    process.env.API_INTERNAL_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    fallbackBase
+  ).replace(/\/$/, "");
 }
 
 export async function apiFetch<T>(
