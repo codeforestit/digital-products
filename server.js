@@ -1,50 +1,57 @@
 const http = require("node:http");
 const path = require("node:path");
-const { pathToFileURL } = require("node:url");
 const { createRequire } = require("node:module");
 
 const port = parseInt(process.env.PORT || "3000", 10);
 const dev = process.env.NODE_ENV !== "production";
 
 async function startUnifiedServer() {
-    // 1. Load Express API & DB/Redis from built apps/api/dist
-    const apiDist = path.join(__dirname, "apps", "api", "dist");
-    const { app: apiApp } = await import(pathToFileURL(path.join(apiDist, "app.js")).href);
-    const { connectDB } = await import(pathToFileURL(path.join(apiDist, "config", "db.js")).href);
-    const { connectRedis } = await import(pathToFileURL(path.join(apiDist, "config", "redis.js")).href);
-
-    await connectDB();
-
+  // Load apps/api/.env if environment variables are not already injected (e.g. local root run)
+  if (!process.env.MONGO_URI) {
     try {
-        await connectRedis();
-    } catch (err) {
-        console.warn("Starting without active Redis:", err.message);
+      const apiRequire = createRequire(path.join(__dirname, "apps", "api", "package.json"));
+      const dotenv = apiRequire("dotenv");
+      dotenv.config({ path: path.join(__dirname, "apps", "api", ".env") });
+    } catch {
+      // Ignore when running in environments with injected env vars (cPanel)
     }
+  }
 
-    // 2. Load Next.js safely from apps/web
-    const webDir = path.join(__dirname, "apps", "web");
-    const webRequire = createRequire(path.join(webDir, "package.json"));
-    const next = webRequire("next");
+  // 1. Load bundled CommonJS Express API & DB/Redis entry
+  const { app: apiApp, connectDB, connectRedis } = require("./apps/api/dist/cpanel-entry.cjs");
 
-    const nextApp = next({ dev, dir: webDir });
-    const handle = nextApp.getRequestHandler();
-    await nextApp.prepare();
+  await connectDB();
 
-    // 3. Route /api & /health to Express, everything else to Next.js
-    const server = http.createServer((req, res) => {
-        const url = req.url || "/";
-        if (url.startsWith("/api") || url.startsWith("/health")) {
-            return apiApp(req, res);
-        }
-        return handle(req, res);
-    });
+  try {
+    await connectRedis();
+  } catch (err) {
+    console.warn("Starting without active Redis:", err.message);
+  }
 
-    server.listen(port, () => {
-        console.log(`> DigiPerch Unified Server ready on port ${port} (${process.env.NODE_ENV})`);
-    });
+  // 2. Load Next.js safely from apps/web
+  const webDir = path.join(__dirname, "apps", "web");
+  const webRequire = createRequire(path.join(webDir, "package.json"));
+  const next = webRequire("next");
+
+  const nextApp = next({ dev, dir: webDir });
+  const handle = nextApp.getRequestHandler();
+  await nextApp.prepare();
+
+  // 3. Route /api & /health to Express, everything else to Next.js
+  const server = http.createServer((req, res) => {
+    const url = req.url || "/";
+    if (url.startsWith("/api") || url.startsWith("/health")) {
+      return apiApp(req, res);
+    }
+    return handle(req, res);
+  });
+
+  server.listen(port, () => {
+    console.log(`5. DigiPerch Server Ready! (port ${port}, ${process.env.NODE_ENV || "development"})`);
+  });
 }
 
 startUnifiedServer().catch((err) => {
-    console.error("Failed to start unified server:", err);
-    process.exit(1);
+  console.error("Failed to start unified server:", err);
+  process.exit(1);
 });
